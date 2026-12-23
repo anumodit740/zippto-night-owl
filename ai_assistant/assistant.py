@@ -65,6 +65,15 @@ class Answer:
 
 
 # ----------------------------------------------------------------------------- LLM client
+try:  # local development: read ANTHROPIC_API_KEY from a git-ignored .env (Streamlit Cloud uses Secrets instead)
+    from pathlib import Path as _P
+
+    from dotenv import load_dotenv
+    load_dotenv(_P(__file__).resolve().parents[1] / ".env", override=False)
+except ImportError:
+    pass
+
+
 def llm_available() -> bool:
     if os.environ.get("ZIPPTO_FORCE_OFFLINE") == "1":
         return False

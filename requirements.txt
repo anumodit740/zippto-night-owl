@@ -15,3 +15,6 @@ reportlab>=4.0
 tabulate>=0.9
 pytest>=8
 pypdfium2>=4   # optional: render PDF pages for visual QA
+nbformat>=5
+nbclient>=0.10
+ipykernel>=6   # optional: regenerate the executed notebook
