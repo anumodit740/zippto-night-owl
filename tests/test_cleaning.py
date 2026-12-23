@@ -9,7 +9,7 @@ from src.ingestion.load_raw import MANIFEST, build_manifest
 
 
 def _ts(values):
-    df = pd.DataFrame({"created_at": values, "source_system": ["legacy_pos" if v.endswith("Z") else "app" for v in values]})
+    df = pd.DataFrame({"order_id": [f"O{i}" for i in range(len(values))], "created_at": values, "source_system": ["legacy_pos" if v.endswith("Z") else "app" for v in values]})
     return parse_timestamps(df, Audit())
 
 

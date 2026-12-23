@@ -6,7 +6,8 @@
 """
 import time
 
-from src.bonus import segmentation, spillover
+from src.bonus import segmentation, spillover, whatif
+from src.config import TABLES_DIR
 from src.cleaning import pipeline
 from src.economics import analysis as econ_analysis
 from src.economics import unit_economics
@@ -24,7 +25,9 @@ STEPS = [
     ("7. bonus: spillover", lambda: spillover.run(verbose=False)),
     ("8. bonus: segmentation", lambda: segmentation.run(verbose=False)),
     ("9. bonus: 4-week forecast", lambda: forecast.run(verbose=False)),
-    ("10. dashboard data bundle", dashboard_bundle.build),
+    ("10. bonus: what-if scenarios", lambda: whatif.recommended_scenarios().to_csv(TABLES_DIR / "whatif_scenarios.csv", index=False)),
+    ("11. dashboard data bundle", dashboard_bundle.build),
+    ("12. report figures", lambda: __import__("src.reporting.figures", fromlist=["run"]).run()),
 ]
 
 if __name__ == "__main__":

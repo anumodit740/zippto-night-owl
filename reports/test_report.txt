@@ -58,4 +58,4 @@ tests/test_whatif.py::test_baseline_reproduces_observed PASSED           [ 98%]
 tests/test_whatif.py::test_closing_everything_costs_nothing PASSED       [100%]
 
 - generated xml file: ./reports\test_results.xml -
-============================= 51 passed in 8.77s ==============================
+============================= 51 passed in 8.83s ==============================

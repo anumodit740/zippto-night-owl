@@ -270,7 +270,7 @@ elif page == "Night vs Day":
     st.plotly_chart(layout(fig, 380, f"{pick}: goods margin → contribution margin, per order (unfiltered since-launch)", "₹ per order", legend=False),
                     width="stretch")
     st.caption("Night promise is 15 minutes vs 10 by day, so night on-time % is not like-for-like. Refunds are not part of the "
-               "official CM; refund-adjusted CM: night −₹23.78 (refund reverses 22% take) / −₹34.44 (full write-off).")
+               "official CM; refund-adjusted CM: night −₹24.36 (refund reverses 22% take) / −₹34.44 (full write-off).")
     st.dataframe(table("econ_refund_sensitivity.csv").round(2), hide_index=True)
 
 elif page == "City Profitability":

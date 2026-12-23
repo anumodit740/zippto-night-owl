@@ -92,12 +92,15 @@ def parse_timestamps(df: pd.DataFrame, audit: Audit) -> pd.DataFrame:
     flips = int((naive_night != true_night).sum())
     naive_pre_night = int((naive_night & (raw_parsed < LAUNCH_TS)).sum())
     true_pre_night = int((true_night & (df["order_ts_ist"] < LAUNCH_TS)).sum())
+    true_pre_night_refund_rows = int((true_night & (df["order_ts_ist"] < LAUNCH_TS)
+                                      & df["order_id"].str.endswith("-R")).sum())
     launch_flips = int(((raw_parsed >= LAUNCH_TS) != (df["order_ts_ist"] >= LAUNCH_TS)).sum())
     audit.log("1", "Midnight-window misclassification if UTC is not converted", flips,
               "Compare night flag on raw clock time vs IST-converted time",
               "Night flag derived only from IST time", len(df), len(df),
               f"Without conversion {naive_pre_night} raw rows would appear as 'night' orders before "
-              f"launch (true count after conversion: {true_pre_night}) and {launch_flips} rows would "
+              f"launch (after conversion: {true_pre_night} rows, of which {true_pre_night_refund_rows} are refund "
+              f"rows stamped parent+6h, i.e. {true_pre_night - true_pre_night_refund_rows} real orders) and {launch_flips} rows would "
               "flip across the 28-Sep launch boundary.")
     global TS_CROSSTAB
     TS_CROSSTAB = xtab
