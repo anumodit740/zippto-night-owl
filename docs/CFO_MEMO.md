@@ -43,7 +43,7 @@ Modelled result: **about +₹0.9 lakh per 8 weeks instead of −₹6.3 lakh.**
 ## Risks, and how confident we are
 
 - **High confidence:** the loss and its cause. The answers reconcile exactly between SQL and Python and with the cost sheet to the rupee.
-- **Medium confidence:** the consolidation savings. They assume 90% of demand follows when stores are consolidated, and night demand might not move across a city. Test it in Hyderabad first.
+- **Medium confidence:** the consolidation savings. They assume 90% of night demand follows to the remaining stores, and consolidation beats closing only above about 85% (Hyderabad) or 89% (Gurugram). That margin is thin: pilot it in Hyderabad first. If retention comes in lower, close nights there instead (+₹0.75 lakh).
 - **Not measured:** long-term loyalty or brand effects of nights, and effects on day orders over a longer period (none seen so far).
 - Eight weeks of data: re-check after 4 more weeks. The forecast is about 505 night orders per night, flat.
 

@@ -45,3 +45,16 @@ def summary():
     p = ROOT / "reports" / "data_quality" / "cleaning_summary.json"
     _need(p)
     return json.loads(p.read_text())
+
+
+DATA_MODULES = {"test_cleaning", "test_economics", "test_questions_reconciliation", "test_whatif"}
+
+
+def pytest_collection_modifyitems(config, items):
+    """On a fresh clone (raw data not committed) skip data-dependent tests with instructions."""
+    if (ROOT / "data/raw/orders.csv").exists() and (P / "order_economics.parquet").exists():
+        return
+    skip = pytest.mark.skip(reason="raw data missing: run `python src/ingestion/download_raw.py` then `python run_all.py`")
+    for it in items:
+        if it.module.__name__.split(".")[-1] in DATA_MODULES:
+            it.add_marker(skip)

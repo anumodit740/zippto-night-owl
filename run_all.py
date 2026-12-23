@@ -28,6 +28,7 @@ STEPS = [
     ("10. bonus: what-if scenarios", lambda: whatif.recommended_scenarios().to_csv(TABLES_DIR / "whatif_scenarios.csv", index=False)),
     ("11. dashboard data bundle", dashboard_bundle.build),
     ("12. report figures", lambda: __import__("src.reporting.figures", fromlist=["run"]).run()),
+    ("13. PDF report + CFO memo PDF", lambda: __import__("src.reporting.build_report", fromlist=["build"]).build()),
 ]
 
 if __name__ == "__main__":
