@@ -35,17 +35,17 @@ def answer_all() -> dict:
     a["q02_net_gmv_by_city"] = {c: round(v, 2) for c, v in g["net_gmv"].items()}
     a["q02_rank"] = list(g.index)
     # Q3
-    a["q03_night_share_pct"] = round(100 * len(night) / len(post), 4)
+    a["q03_night_share_pct"] = round(100 * len(night) / len(post), 8)
     # Q4
-    a["q04_aov_night"] = round(night["gmv"].mean(), 4)
-    a["q04_aov_day"] = round(day["gmv"].mean(), 4)
+    a["q04_aov_night"] = round(night["gmv"].mean(), 8)
+    a["q04_aov_day"] = round(day["gmv"].mean(), 8)
     # Q5
-    a["q05_on_time_night_pct"] = round(100 * night["on_time"].astype(float).mean(), 4)
-    a["q05_on_time_day_pct"] = round(100 * day["on_time"].astype(float).mean(), 4)
+    a["q05_on_time_night_pct"] = round(100 * night["on_time"].astype(float).mean(), 8)
+    a["q05_on_time_day_pct"] = round(100 * day["on_time"].astype(float).mean(), 8)
     # Q6 (night store cost = full cost-sheet amount incl. zero-order store-nights)
     total_store = len(sn) * NIGHT_STORE_COST
-    a["q06_cm_per_order_night"] = round((night["variable_cm"].sum() - total_store) / len(night), 4)
-    a["q06_cm_per_order_day"] = round(day["variable_cm"].sum() / len(day), 4)
+    a["q06_cm_per_order_night"] = round((night["variable_cm"].sum() - total_store) / len(night), 8)
+    a["q06_cm_per_order_day"] = round(day["variable_cm"].sum() / len(day), 8)
     a["q06_cm_total_night"] = round(night["variable_cm"].sum() - total_store, 2)
     a["q06_cm_total_day"] = round(day["variable_cm"].sum(), 2)
     # Q7
@@ -53,16 +53,16 @@ def answer_all() -> dict:
     cv = night.groupby("city").agg(n=("order_id", "size"), vcm=("variable_cm", "sum"))
     cv["cm_per_order"] = (cv["vcm"] - cs) / cv["n"]
     cv = cv.sort_values("cm_per_order")
-    a["q07_night_cm_per_order_by_city"] = {c: round(v, 4) for c, v in cv["cm_per_order"].items()}
+    a["q07_night_cm_per_order_by_city"] = {c: round(v, 8) for c, v in cv["cm_per_order"].items()}
     a["q07_most_negative_city"] = cv.index[0]
     # Q8
     per_cust = night.groupby("customer_id").size()
     a["q08_night_customers"] = int(len(per_cust))
     a["q08_repeat_customers"] = int((per_cust >= 2).sum())
-    a["q08_night_repeat_rate_pct"] = round(100 * (per_cust >= 2).mean(), 4)
+    a["q08_night_repeat_rate_pct"] = round(100 * (per_cust >= 2).mean(), 8)
     # Q9
-    a["q09_refund_rate_night_pct"] = round(100 * night["refund_amount"].sum() / night["gmv"].sum(), 4)
-    a["q09_refund_rate_day_pct"] = round(100 * day["refund_amount"].sum() / day["gmv"].sum(), 4)
+    a["q09_refund_rate_night_pct"] = round(100 * night["refund_amount"].sum() / night["gmv"].sum(), 8)
+    a["q09_refund_rate_day_pct"] = round(100 * day["refund_amount"].sum() / day["gmv"].sum(), 8)
     # Q10/Q11 (raw-level facts from the cleaning run)
     summ = json.loads((DQ_DIR / "cleaning_summary.json").read_text())
     a["q10_duplicate_rows_removed"] = summ["duplicate_rows_removed_total"]
@@ -79,7 +79,7 @@ def answer_all() -> dict:
     a["q12_night_orders"] = {k: int(v) for k, v in gg["orders"].items()}
     a["q12_per_user_free_delivery"] = round(gg.loc["free_delivery", "per_user"], 6)
     a["q12_per_user_control"] = round(gg.loc["control", "per_user"], 6)
-    a["q12_lift_pct"] = round(100 * (gg.loc["free_delivery", "per_user"] / gg.loc["control", "per_user"] - 1), 4)
+    a["q12_lift_pct"] = round(100 * (gg.loc["free_delivery", "per_user"] / gg.loc["control", "per_user"] - 1), 8)
     return a
 
 
