@@ -58,13 +58,19 @@ def hour_band(hour: int) -> str:
 
 
 # ---------------------------------------------------------------- cost sheet
+def _cost_file(name: str) -> Path:
+    """Raw copy if present; otherwise the identical copy shipped in the dashboard bundle (raw data is not committed)."""
+    p = RAW_DIR / name
+    return p if p.exists() else ROOT / "dashboard" / "data" / name
+
+
 def load_cost_sheet() -> dict:
-    with open(RAW_DIR / "cost_sheet.json", encoding="utf-8") as f:
+    with open(_cost_file("cost_sheet.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
 def load_rider_cost() -> pd.Series:
-    df = pd.read_csv(RAW_DIR / "cost_rider_by_hour.csv")
+    df = pd.read_csv(_cost_file("cost_rider_by_hour.csv"))
     s = df.set_index("hour")["rider_cost_per_order"].astype(float)
     assert sorted(s.index.tolist()) == list(range(24)), "rider cost sheet must cover 24 hours"
     return s

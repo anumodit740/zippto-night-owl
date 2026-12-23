@@ -85,3 +85,8 @@ def test_refunds_linked_and_attributed_to_parent(orders_clean):
 
 def test_delivered_count(summary, econ):
     assert summary["delivered_orders"] == len(econ) == 316981
+
+
+def test_dashboard_cost_copies_identical_to_raw():
+    for n in ["cost_sheet.json", "cost_rider_by_hour.csv"]:
+        assert (ROOT / "data/raw" / n).read_bytes() == (ROOT / "dashboard/data" / n).read_bytes()
