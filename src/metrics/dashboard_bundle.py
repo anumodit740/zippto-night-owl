@@ -55,10 +55,25 @@ def build():
         shutil.copy(f, OUT / f.name)
     shutil.copy(DQ_DIR / "audit_log.csv", OUT / "audit_log.csv")
     shutil.copy(DQ_DIR / "cleaning_summary.json", OUT / "cleaning_summary.json")
+    if (DQ_DIR / "validation_report.json").exists():
+        shutil.copy(DQ_DIR / "validation_report.json", OUT / "validation_report.json")
+    cf = PROCESSED_DIR / "customer_features.parquet"
+    if cf.exists():
+        pd.read_parquet(cf).to_parquet(OUT / "customer_features.parquet", index=False, compression="zstd")
+    for pdf in ["Zippto_Night_Owl_Final_Report.pdf", "Zippto_Night_Owl_CFO_Memo.pdf"]:
+        if (ROOT / "reports" / pdf).exists():
+            shutil.copy(ROOT / "reports" / pdf, OUT / pdf)
+    manifest = json.loads((DQ_DIR / "raw_manifest.json").read_text())
+    (OUT / "build_info.json").write_text(json.dumps(dict(
+        built_at_utc=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M UTC"),
+        data_from=str(e.order_date.min().date()), data_through=str(e.order_date.max().date()),
+        delivered_orders=int(len(e)), launch=str(LAUNCH_TS.date()),
+        raw_files=len(manifest) if isinstance(manifest, (list, dict)) else None,
+        source="official Zippto Night Owl dataset v1.1, cleaned by src/cleaning/pipeline.py"), indent=2))
     shutil.copy(ROOT / "data" / "raw" / "cost_rider_by_hour.csv", OUT / "cost_rider_by_hour.csv")
     shutil.copy(ROOT / "data" / "raw" / "cost_sheet.json", OUT / "cost_sheet.json")
     sizes = {p.name: p.stat().st_size for p in OUT.iterdir()}
-    print(json.dumps(sizes, indent=1), sum(sizes.values()) / 1e6, "MB")
+    return sum(sizes.values()) / 1e6
 
 
 if __name__ == "__main__":

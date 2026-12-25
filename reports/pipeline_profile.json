@@ -1,0 +1,153 @@
+{
+  "total_seconds": 80.8,
+  "peak_rss_mb": 1006.8,
+  "steps": [
+    {
+      "step": 1,
+      "name": "cleaning pipeline + audit log",
+      "seconds": 7.22,
+      "rss_mb": 447.0,
+      "status": "ok"
+    },
+    {
+      "step": 2,
+      "name": "unit economics + store-night allocation",
+      "seconds": 0.81,
+      "rss_mb": 355.2,
+      "status": "ok"
+    },
+    {
+      "step": 3,
+      "name": "DuckDB database (raw + SQL cleaning views)",
+      "seconds": 4.38,
+      "rss_mb": 472.6,
+      "status": "ok"
+    },
+    {
+      "step": 4,
+      "name": "12 answers: SQL vs pandas reconciliation",
+      "seconds": 2.56,
+      "rss_mb": 601.7,
+      "status": "ok"
+    },
+    {
+      "step": 5,
+      "name": "experiment readout",
+      "seconds": 4.18,
+      "rss_mb": 664.3,
+      "status": "ok"
+    },
+    {
+      "step": 6,
+      "name": "advanced experiment science (HTE, contamination, evidence)",
+      "seconds": 1.18,
+      "rss_mb": 586.6,
+      "status": "ok"
+    },
+    {
+      "step": 7,
+      "name": "unit-economics deep dive + cleaning impact",
+      "seconds": 2.74,
+      "rss_mb": 1006.8,
+      "status": "ok"
+    },
+    {
+      "step": 8,
+      "name": "profitability intelligence engine",
+      "seconds": 8.2,
+      "rss_mb": 652.7,
+      "status": "ok"
+    },
+    {
+      "step": 9,
+      "name": "spillover",
+      "seconds": 2.29,
+      "rss_mb": 627.8,
+      "status": "ok"
+    },
+    {
+      "step": 10,
+      "name": "night segmentation (RFM)",
+      "seconds": 2.16,
+      "rss_mb": 580.0,
+      "status": "ok"
+    },
+    {
+      "step": 11,
+      "name": "customer intelligence (validated segments, cohorts, clustering)",
+      "seconds": 21.56,
+      "rss_mb": 556.0,
+      "status": "ok"
+    },
+    {
+      "step": 12,
+      "name": "forecast: daily, city, hourly + backtest",
+      "seconds": 0.37,
+      "rss_mb": 747.6,
+      "status": "ok"
+    },
+    {
+      "step": 13,
+      "name": "what-if scenarios + presets",
+      "seconds": 0.15,
+      "rss_mb": 811.7,
+      "status": "ok"
+    },
+    {
+      "step": 14,
+      "name": "city recommendation engine",
+      "seconds": 0.76,
+      "rss_mb": 600.2,
+      "status": "ok"
+    },
+    {
+      "step": 15,
+      "name": "metric definitions doc",
+      "seconds": 0.0,
+      "rss_mb": 600.2,
+      "status": "ok"
+    },
+    {
+      "step": 16,
+      "name": "dashboard data bundle",
+      "seconds": 0.83,
+      "rss_mb": 815.2,
+      "status": "ok"
+    },
+    {
+      "step": 17,
+      "name": "data validation framework",
+      "seconds": 3.81,
+      "rss_mb": 815.4,
+      "status": "ok"
+    },
+    {
+      "step": 18,
+      "name": "Power BI star-schema export",
+      "seconds": 1.47,
+      "rss_mb": 909.1,
+      "status": "ok"
+    },
+    {
+      "step": 19,
+      "name": "Power BI DAX measure validation (emulated vs SQL/Python)",
+      "seconds": 13.39,
+      "rss_mb": 880.5,
+      "status": "ok"
+    },
+    {
+      "step": 20,
+      "name": "report figures",
+      "seconds": 1.85,
+      "rss_mb": 911.3,
+      "status": "ok"
+    },
+    {
+      "step": 21,
+      "name": "PDF report + CFO memo PDF",
+      "seconds": 0.92,
+      "rss_mb": 898.1,
+      "status": "ok"
+    }
+  ]
+}

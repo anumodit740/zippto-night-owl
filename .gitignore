@@ -22,3 +22,7 @@ venv/
 *.egg-info/
 .DS_Store
 Thumbs.db
+
+# --- run logs
+reports/logs/
+powerbi/data/csv/
