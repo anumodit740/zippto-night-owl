@@ -1,10 +1,10 @@
 {
-  "commit": "1fce212",
-  "uncommitted_changes_ignored": true,
+  "commit": "8a3c90b",
+  "uncommitted_changes_ignored": false,
   "python": "3.11.9",
   "no_raw_data_in_clone": true,
   "hygiene": {
-    "tracked_files": 295,
+    "tracked_files": 304,
     "raw_data_files": [],
     "env_files": [],
     "secret_patterns": [],
@@ -23,7 +23,7 @@
     "exit_code": 0,
     "pages_ok": 15,
     "pages": 15,
-    "seconds": 17.1,
+    "seconds": 17.0,
     "ok": true
   },
   "ai_eval_gate": {
