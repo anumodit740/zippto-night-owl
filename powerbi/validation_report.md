@@ -132,10 +132,10 @@ adds up to the total.
 
 | Check | Power BI (emulated) | Expected | Diff | Source | Status |
 |---|---:|---:|---:|---|---|
-| Night CM per order, Hyderabad | -52.143089 | -52.143089 | -0 | DuckDB over powerbi/data vs answers.json | PASS |
 | Night CM per order, Bengaluru | -1.769188 | -1.769188 | -0 | DuckDB over powerbi/data vs answers.json | PASS |
 | Night CM per order, Gurugram | -50.654696 | -50.654696 | 0 | DuckDB over powerbi/data vs answers.json | PASS |
 | Night CM per order, Mumbai | -9.408401 | -9.408401 | -0 | DuckDB over powerbi/data vs answers.json | PASS |
+| Night CM per order, Hyderabad | -52.143089 | -52.143089 | -0 | DuckDB over powerbi/data vs answers.json | PASS |
 | Night CM total | -631,513.43 | -631,513.43 | 0.0004 | DuckDB over powerbi/data vs answers.json | PASS |
 | Experiment lift % (ITT) | 14.854998 | 14.854998 | -0 | DuckDB over powerbi/data vs answers.json | PASS |
 | Night refund rate % | 2.718752 | 2.718752 | 0 | DuckDB over powerbi/data vs answers.json | PASS |

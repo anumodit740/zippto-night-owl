@@ -1,8 +1,21 @@
 # Test report
 
-**Result: 52 passed, 0 failed, 0 skipped**, executed with `python -m pytest -v` on 23 Dec 2026, after a full `python run_all.py` rebuild from raw data. The raw log is in `reports/test_report.txt` and JUnit XML in `reports/test_results.xml`.
+**Result: 82 passed, 0 failed, 0 skipped**, executed with `python -m pytest -v` on 25 Dec 2026, after a full `python run_all.py` rebuild with `data/processed/` deleted first (23/23 steps OK, 79 s, peak memory about 1.06 GB). The rebuild reproduced every committed table in `reports/tables/` byte for byte. The raw log is in `reports/test_report.txt` and JUnit XML in `reports/test_results.xml` (local paths redacted).
 
-**Fresh-clone check:** `git clone` into an empty folder with no raw or processed data gave 30 passed and 22 skipped. The skipped tests need the raw data, and the skip message says how to get it. The dashboard smoke test passed on all 11 pages, the city and night filters, and the AI assistant button. This is the setup Streamlit Cloud will see.
+**Fresh-clone check** (`python scripts/verify_fresh_clone.py`, result in `reports/fresh_clone_check.json`): HEAD is cloned into an empty temporary folder, with no raw or processed data. Results: hygiene passes (no raw data, `.env`, API-key patterns or absolute local paths in the tracked files); 56 tests pass and 26 are skipped with instructions (they need the raw data); all 15 dashboard pages pass AppTest; and the AI evaluation gate passes. It uses the current Python environment and does not build a new virtualenv, so it checks repository contents, not dependency resolution.
+
+| Test file | Tests | Area |
+|---|---:|---|
+| `test_cleaning.py` | 11 | duplicates, UTC→IST, midnight and launch boundaries, refunds, raw immutability, row accounting |
+| `test_economics.py` | 5 | CM formula, store-night allocation, zero-order nights, reconciliation |
+| `test_questions_reconciliation.py` | 4 | SQL vs pandas on all 27 checks |
+| `test_experiment.py` | 3 | denominator, Welch vs scipy, Holm |
+| `test_forecast.py` | 2 | leakage, backtest horizon |
+| `test_whatif.py` | 2 | simulator reproduces the observed P&L; closing everything costs ₹0 |
+| `test_dashboard_reconciliation.py` | 2 | dashboard KPIs = validated answers; filters partition |
+| `test_ai_assistant.py` | 23 | SQL guard, sandbox, offline answers, mocked LLM, grounding |
+| `test_ai_eval.py` | 14 | evaluation suite size and categories, 20 attacks, sandbox, LIMIT capping, provenance, FORECAST / HYPOTHETICAL labels |
+| `test_upgrade.py` | 16 | break-even reconciliation, recommendations, presets = recommendations, new levers, retention break-even, HTE and Holm, evidence ledger, integrity, hold-out segments, forecast leakage, quality and hourly coherence, validation framework catches corruption, Power BI measures |
 
 ## Coverage of the required QA areas
 
@@ -24,21 +37,29 @@
 | SQL vs Python | `test_sql_and_pandas_agree_on_every_answer` | all 27 checks match (SQL path starts from the raw table) |
 | Raw data immutability | `test_raw_files_unchanged`, `test_dashboard_cost_copies_identical_to_raw` | SHA-256 manifest matches; the bundled cost files are byte-identical to the raw ones |
 | Row accounting | `test_every_raw_row_accounted_for` | clean + refunds + excluded = 340,249, with no id appearing twice |
-| AI SQL guard | `test_guard_blocks` ×17, `test_guard_allows_and_limits` | DROP/DELETE/UPDATE/INSERT/COPY/ATTACH/PRAGMA/SET/INSTALL, read_csv/read_parquet/file paths, getenv, information_schema, unknown tables and multi-statement inputs are all blocked; valid SELECTs pass with LIMIT 1000 |
+| AI SQL guard | `test_guard_blocks` ×17, `test_guard_allows_and_limits`, `test_all_sql_attacks_blocked` (20 attacks), `test_union_gets_limit`, `test_large_limit_is_capped` | DROP/DELETE/UPDATE/INSERT/COPY/ATTACH/PRAGMA/SET/INSTALL, read_csv/read_parquet/file paths, getenv, information_schema, unknown tables and multi-statement inputs are all blocked; valid SELECTs pass with LIMIT 1000 |
 | AI sandbox | `test_sandbox_blocks_files_even_without_guard` | the DuckDB engine itself refuses file reads and settings changes |
 | AI answers | `test_offline_answers_match_validated_numbers`, `test_llm_path_with_mock`, `test_llm_malicious_sql_refused`, `test_grounding_check_flags_invented_numbers` | offline answers equal Q7/Q8/Q12; what-if answers are labelled HYPOTHETICAL; off-topic questions are refused rather than answered; mocked LLM SQL runs; malicious LLM SQL is refused; invented numbers are flagged |
-| What-if | `test_baseline_reproduces_observed`, `test_closing_everything_costs_nothing` | default scenario = 29,343 orders and −₹6,31,513 |
+| What-if | `test_baseline_reproduces_observed`, `test_closing_everything_costs_nothing`, `test_presets_follow_recommendation_engine`, `test_retention_break_even_gives_zero_cm` | default scenario = 29,343 orders and −₹6,31,513; presets use the recommended store counts; at Hyderabad's break-even retention, 2-store CM = 0 (within ₹1) |
+| Validation framework | `test_validation_framework_catches_corruption` | the checks pass on clean data and fail on corrupted copies (a duplicated order_id; a night order flagged as day) |
+| Power BI | `test_powerbi_measures_match_sql_and_python` | 71 emulated DAX checks pass against answers.json, DuckDB on the star schema, the simulator and a synthetic zero-order store-night |
 
 ## Other validation runs (not pytest)
 
 | Check | Result |
 |---|---|
-| Streamlit AppTest: 11 pages + filters + Ask button (local and fresh clone) | all OK, no exceptions |
-| Executed notebook `notebooks/01_end_to_end_analysis.ipynb` | 0 cell errors; prints "raw files unchanged: True", "27 / 27" |
-| Screenshots of all 11 pages (headless Chrome) | captured and reviewed by eye: `docs/screenshots/` |
-| PDF report rendered page by page | 21 pages reviewed for layout; CFO memo PDF = 1 page |
+| Data validation framework (`src/validation/checks.py`) | 24/24 checks pass |
+| Power BI DAX emulation (`powerbi/validate_measures.py`) | 71/71 PASS |
+| AI copilot evaluation (`ai_assistant/eval_suite.py`, offline) | 41/41 questions; 20/20 attacks blocked; 5/5 sandbox checks blocked |
+| Streamlit AppTest, `scripts/smoke_dashboard.py --ask` | 15/15 pages OK; all 9 copilot suggestions clicked without errors |
+| Fresh clone, `scripts/verify_fresh_clone.py` | all checks pass |
+| Executed notebook `notebooks/01_end_to_end_analysis.ipynb` | re-executed: 0 cell errors; prints "raw files unchanged: True", "27 / 27" |
+| Screenshots of all 15 pages (headless Chrome, `scripts/capture_screenshots.py`) | captured and reviewed by eye; legend overlap, hour axis gap, "NaN" cohort cells and decimal bar labels fixed before the final capture |
+| PDF report rendered and reviewed | 23 pages; CFO memo PDF = 1 page |
 
 ## Not tested
 
-- LLM mode of Ask the Data against the live Anthropic API: no key was used in this build. It is covered by mocked tests only.
+- LLM mode of the copilot against the live Anthropic API: no key was used, to avoid paid calls. It is covered by mocked tests only.
 - The deployed Streamlit Cloud app: it is not deployed yet (see `docs/DEPLOYMENT.md`).
+- A Power BI `.pbix` file: none exists, because Power BI Desktop was not available. The DAX is validated by emulation, not in the Power BI engine.
+- Dependency resolution on a clean virtualenv or on Streamlit Cloud's Linux image.

@@ -1,6 +1,6 @@
 # AI judgment: where AI helped, where it was wrong, and how we caught it
 
-This project was built with an AI coding assistant (Claude Code). The dashboard also has a GenAI "Ask the Data" assistant. The rule for both: **no number reaches a reader unless code computed it and a second check confirmed it.**
+This project was built with an AI coding assistant (Claude Code). The dashboard also has a GenAI "Ask the Data" assistant. The rule for both: **no number reaches a reader unless code computed it and a second check confirmed it.** Every error below actually happened while building this project; none was invented for this section.
 
 ## How AI was used
 
@@ -53,6 +53,30 @@ This project was built with an AI coding assistant (Claude Code). The dashboard 
    - How it was caught: reviewing a dashboard screenshot.
    - Fix: the defaults now reproduce the observed −₹631,513 exactly, and a test enforces it (`tests/test_whatif.py`).
 
+### Errors found during the decision-intelligence upgrade
+
+8. **A misread metric behind a recommendation.**
+   - What happened: the first version recommended keeping Mumbai's 4 night stores because the control (paid) arm showed +₹4.31 CM per night order there (+₹10.58 in Bengaluru). That arm's store cost had been spread over both arms' orders, so it understated the store cost a paid-only world would carry.
+   - How it was caught: the new recommendation engine simulated "everyone pays ₹25, 4 stores" city by city, and Mumbai came out at −₹8,184 per 8 weeks.
+   - Fix: Mumbai moved to Optimize (3 stores). The memo, report, dashboard text and copilot now quote simulator outputs, not arm-level ratios.
+   - Lesson: a ratio computed on one population does not transfer to another population with a different denominator.
+
+9. **A broken Power BI export column.** The export mapped `on_time` to all-missing because the values were 0/1 floats, not booleans. The DAX validation (Q5 on-time) failed and caught it. The export now converts numerically and raises an error if any delivered order lacks `on_time`.
+
+10. **Scenario presets out of step with the recommendation.** The first presets kept Mumbai at 4 stores while the engine said 3, so the dashboard showed two different "recommended" plans. Caught on review of the Control Tower; a test now ties the presets to the recommendations.
+
+11. **A guard that allowed a system function.** The first rewrite of the SQL guard let `SELECT version()` through. Caught by the attack suite; system-information functions are now blocked by class.
+
+12. **An AI-written test that assumed 24 hours.** A test expected 24 hours in the hourly grid. The data has no orders between 04:00 and 05:59, so there are 22. Checked against the data: the test was wrong, not the code.
+
+13. **A test that could not run on a fresh clone.** `scripts/verify_fresh_clone.py` found that the Power BI measure test needed cleaned data a clone does not have. It failed instead of skipping; it now skips with instructions.
+
+14. **Documentation that overstated a safeguard.** A first draft of `RED_TEAM_REVIEW.md` said an ungrounded LLM answer "is withheld". The code shows it with a warning listing the unmatched numbers. Caught by reading `ai_assistant/assistant.py` before publishing; the doc now matches the code.
+
+15. **Two figures for one claim.** The memo said all-free nights lose ₹8.9 lakh while its options table said ₹8.96 lakh. Both were right, but from different methods (experiment-arm scale-up vs simulator). The memo now labels the method.
+
+16. **A copilot answer that trusted an extrapolation.** With no fee named, the copilot's fee grid showed CM rising with every fee up to ₹50. Only ₹0 and ₹25 were tested, so this is an artefact of linear extrapolation. The answer now carries an explicit warning.
+
 Smaller, purely visual errors (a wrong colour expression, a blank first screenshot, legends overlapping bars, a clipped waterfall) were caught by looking at every chart before using it.
 
 ## Where we deliberately did not trust AI
@@ -64,5 +88,7 @@ Smaller, purely visual errors (a wrong colour expression, a blank first screensh
   - The SQL runs on an in-memory DuckDB with external access disabled and the configuration locked.
   - A grounding check flags any number in the explanation that is not in the result table.
   - The SQL is always shown to the user.
-  - Tests cover 17 attack queries, a mocked LLM that returns malicious SQL (refused), and invented numbers (flagged).
-  - **LLM mode has not been run against the live API in this build** (no key was used). It is covered by mocked tests; offline mode is fully tested.
+  - The guard also checks every column against the real schema, so invented columns are rejected, and it blocks raw customer and order ids in the output.
+  - Before any SQL, a policy layer refuses SQL or prompt injection, personal-data requests and questions the data cannot answer (competitors, weather, other cities, years outside the data), and asks for clarification on vague questions.
+  - The evaluation suite (`ai_assistant/eval_suite.py`, run on every build): 41 questions (21 correct, 5 ambiguous, 8 unsupported, 7 malicious) pass 41/41; 20/20 attack queries and 5/5 sandbox escapes are blocked.
+  - **LLM mode has not been run against the live API in this build** (no key was used, to avoid paid calls). It is covered by mocked tests; offline mode is fully tested.

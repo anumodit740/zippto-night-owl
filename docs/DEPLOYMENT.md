@@ -1,6 +1,6 @@
 # Deployment and submission: the steps only you can do
 
-Everything is built, committed locally and verified. A fresh `git clone` of this repo was tested: the dashboard runs all 11 pages, its filters and the AI assistant with no raw data, and 30 tests pass with 22 skipped (they need the raw data). Three things need your accounts: publishing the repo, deploying the dashboard, and the submission form.
+Everything is built, committed locally and verified. A fresh `git clone` of this repo is tested by `python scripts/verify_fresh_clone.py`: no raw data, secrets or local paths in the repo; 56 tests pass and 26 are skipped (they need the raw data); all 15 dashboard pages render in AppTest; and the AI copilot evaluation gate passes. Result: `reports/fresh_clone_check.json`. Three things need your accounts: publishing the repo, deploying the dashboard, and the submission form.
 
 ## 1. Publish the GitHub repository (public, created after 21 Dec)
 
@@ -17,7 +17,7 @@ Before pushing, check that no restricted data is included. Raw CSVs, `.env` and 
 git ls-files | grep -E "data/raw/.*\.csv|\.env$|\.duckdb$"   # must print nothing
 ```
 
-**Commit history:** the form asks for commits across the 5 days. Commits so far are all dated 23 Dec, and none have been backdated. Make your later edits (README tweaks, adding the live links, any extensions) as real commits on 24–27 Dec.
+**Commit history:** the form asks for commits across the 5 days. Local commits so far are dated 23 Dec and 25 Dec, and none have been backdated. Make your later edits (adding the live links, any extensions) as real commits on 26–27 Dec.
 
 The local commit identity is set for this repo only (`git config user.name/user.email`). Your global git config uses a different email; check `git config user.email` inside the repo before pushing.
 
@@ -25,13 +25,13 @@ The local commit identity is set for this repo only (`git config user.name/user.
 
 1. Go to https://share.streamlit.io and sign in with GitHub.
 2. Create app → choose the `zippto-night-owl` repo, branch `main`, **main file path `dashboard/app.py`**.
-3. Advanced settings → Python 3.11.
+3. Advanced settings → Python 3.11 (the version every result was produced with; also in `.python-version`).
 4. Optional: in Secrets, add `ANTHROPIC_API_KEY = "sk-ant-..."` to enable LLM mode. Without it, the assistant runs in OFFLINE mode, which is fully functional for the built-in questions.
-5. Deploy. The app reads `dashboard/data/` (14 MB, committed) and `requirements.txt`.
+5. Deploy. The app reads `dashboard/data/` (16 MB, committed) and `requirements.txt` (exact pins).
 6. Check that the app is **public**: Settings → Sharing → "This app is public and searchable", or at least unlisted with no login required. Open the URL in a private browser window to confirm.
 7. Put the URL in the README table ("Live dashboard").
 
-If the cloud build fails on a dependency, the likely cause is `statsmodels` or `duckdb` wheels. The dashboard itself does not import statsmodels, so it can be removed from a cloud-only requirements file if needed.
+If the cloud build fails on a dependency, the likely cause is a wheel for an exact pin (for example `duckdb==1.1.3` or `pandas==3.1.2`) not being available for the cloud's Python. Check that Python 3.11 is selected first. The dashboard itself does not import statsmodels, so it can be removed from a cloud-only requirements file if needed. After deploying, open every page once (or compare with `docs/screenshots/`) before submitting the link.
 
 ## 3. Public report link (must contain the CFO memo)
 

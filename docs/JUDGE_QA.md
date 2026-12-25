@@ -43,16 +43,22 @@ Things we checked:
   - sqlglot parses the SQL: a single SELECT only, whitelisted tables, no file, settings or system functions, LIMIT added, 15-second timeout.
   - DuckDB runs in-memory with `enable_external_access=false` and the configuration locked, so `read_csv` fails even if the guard is bypassed.
   - The SQL is always shown, and numbers in the explanation are checked against the result table.
-  - Offline mode when no key is set. 17 attack strings are tested.
+  - Every column is checked against the schema, so invented columns are rejected; raw customer and order ids cannot be selected.
+  - A policy layer refuses injection, personal-data and unanswerable questions before any SQL, and asks for clarification on vague ones.
+  - Offline mode when no key is set. Evaluation on every build: 41/41 questions, 20/20 attacks, 5/5 sandbox escapes. [reports/ai_eval_report.md]
+- **Do the Power BI numbers match?** No PBIX exists (Power BI Desktop was not available). The star schema and every DAX measure are emulated in pandas and checked against the SQL answers, an independent DuckDB query, the simulator and a synthetic zero-order store-night: 71/71. [powerbi/validation_report.md]
+- **Are the forecast intervals calibrated?** On the backtest, the total's 95% interval covered 94.3% of nights and the 80% interval 85.7%.
 - **What about the dashboard numbers?** They are computed by the same metric engine (`src/metrics/core.py`), and a test asserts the dashboard KPIs equal the validated answers.
 
 ## Business questions
 
 - **"Why not just raise the night fee?"** Each ₹1 of fee is worth about ₹1 of CM per order, but the store cost is ₹70 per order. Even everyone paying ₹25 leaves −₹3.6 lakh per 8 weeks. Utilisation (orders per store-night) is the lever; the fee alone isn't enough.
-- **"Why not close nights entirely?"** That gives ₹0, but paid-fee Bengaluru (+₹10.58 per order) and Mumbai (+₹4.31) nights make money. Closing them leaves profit on the table.
+- **"Why not close nights entirely?"** That gives ₹0. The recommended plan gives +₹1.70 lakh per 8 weeks in the base case: Bengaluru alone earns +₹83,232 with everyone paying. But in the conservative case the plan loses ₹2.08 lakh, so closing would be better. That is why every consolidation is a pilot with a kill rule, and why "close nights in that city" is the fallback. (We do not use the paid arm's +₹10.58 / +₹4.31 per order for this. That arm's store cost is shared with the free arm's orders, so it overstates an all-pay world: Mumbai with 4 paid stores is −₹8,184 when simulated.)
 - **"Does night bring customers who also order by day?"** We find no evidence. Free delivery's day-order effect is +0.95% (p = 0.28), and adopters vs matched non-adopters DiD is n.s.
 - **"Is the 86% repeat rate proof of loyalty?"** No. Order counts fit a Poisson distribution (λ ≈ 3.1), and an 86% repeat rate is what that frequency produces. Segments built on weeks 9–14 have the same hold-out activity (about 53%).
-- **"What's the risk in your recommendation?"** The consolidation assumes 90% of demand follows the remaining stores. Consolidation beats closing only above about 85% (Hyderabad) or 89% (Gurugram) retention. That margin is thin, hence the Hyderabad pilot.
+- **"What's the risk in your recommendation?"** The consolidation assumes 90% of demand follows the remaining stores, which was never observed. Each consolidation pays only above 76% (Mumbai), 85% (Hyderabad) or 89% (Gurugram) retention. Hence pilots in Mumbai and Hyderabad first, with a kill rule; Gurugram follows only if Hyderabad clears its bar. Range: −₹2.08 lakh to +₹4.48 lakh. [docs/BUSINESS_RECOMMENDATIONS.md]
+- **"Why is Mumbai 'Optimize' if it is nearly break-even?"** With everyone paying ₹25 and 4 stores it still loses ₹8,184 per 8 weeks (modelled). With 3 stores it makes +₹69,914 if at least 76% of demand follows. The rules are in `src/decision/recommendations.py`.
+- **"Does free delivery work better for some customers?"** New-to-ordering customers show a larger lift (Cochran's Q p = 0.027), but not after Holm across the three dimensions tested (p = 0.080). We treat it as exploratory and do not recommend targeting. [docs/EXPERIMENT_METHODOLOGY.md §5]
 - **"What would change your mind?"** Evidence that night customers are more valuable over time (lifetime value or day spillover over more weeks), or a pilot showing that store consolidation loses more than 15% of demand.
 
 ## Hard cross-examination
@@ -62,4 +68,5 @@ Things we checked:
 - **"How did you handle refunds of orders placed before launch?"** Refunds are attributed to the parent order's timestamp, so a refund on 28 Sep of a 27 Sep order stays pre-launch.
 - **"Why keep GMV outliers?"** The tail is smooth up to ₹4,088, which is plausible for grocery baskets. Excluding them changes night CM from −₹21.52 to −₹21.94: no conclusion changes.
 - **"The pre-period imbalance is significant. Isn't the randomisation broken?"** With 21,000 per arm, tiny differences become 'significant'. The standardised differences are ≤ 0.031, and adjusting for them changes nothing.
-- **"Where did AI get it wrong?"** Seven real cases are in docs/AI_JUDGMENT.md. The best example: a double-rounded Q12 answer (14.86% vs the true 14.85%), caught by the SQL-vs-Python reconciliation.
+- **"Where did AI get it wrong?"** 16 real cases are in docs/AI_JUDGMENT.md. Two good examples: a double-rounded Q12 answer (14.86% vs the true 14.85%), caught by the SQL-vs-Python reconciliation; and a recommendation to keep Mumbai's 4 stores, based on the paid arm's CM per order, which the city-by-city simulation overturned (−₹8,184).
+- **"Isn't day CM of ₹97 unfair to nights?"** Yes, partly: the cost sheet gives day operations no fixed cost, so day CM is incremental. The night decision does not depend on the comparison: nights lose money on their own costs.

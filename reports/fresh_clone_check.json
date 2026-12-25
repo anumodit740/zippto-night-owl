@@ -1,0 +1,36 @@
+{
+  "commit": "1fce212",
+  "uncommitted_changes_ignored": true,
+  "python": "3.11.9",
+  "no_raw_data_in_clone": true,
+  "hygiene": {
+    "tracked_files": 295,
+    "raw_data_files": [],
+    "env_files": [],
+    "secret_patterns": [],
+    "absolute_local_paths": [],
+    "ok": true
+  },
+  "pytest": {
+    "exit_code": 0,
+    "passed": 56,
+    "skipped": 26,
+    "failed": 0,
+    "seconds": 4.5,
+    "ok": true
+  },
+  "dashboard_apptest": {
+    "exit_code": 0,
+    "pages_ok": 15,
+    "pages": 15,
+    "seconds": 17.1,
+    "ok": true
+  },
+  "ai_eval_gate": {
+    "exit_code": 0,
+    "tail": [],
+    "seconds": 1.9,
+    "ok": true
+  },
+  "ok": true
+}
