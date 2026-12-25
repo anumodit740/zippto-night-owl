@@ -70,6 +70,8 @@ FC = _load("forecast_summary.json")
 CS = json.loads((DQ_DIR / "cleaning_summary.json").read_text())
 OUT = pd.DataFrame(X["outcomes"])
 WIF = pd.read_csv(TABLES_DIR / "whatif_scenarios.csv")
+REC = pd.read_csv(TABLES_DIR / "city_recommendations.csv").set_index("city")
+PRE = pd.read_csv(TABLES_DIR / "whatif_presets.csv").set_index("scenario")
 
 
 def inr(v, d=2):
@@ -228,7 +230,7 @@ def cfo_memo():
 def exec_summary():
     n, d, c = E["overall"]["Night"], E["overall"]["Day"], E["conditions"]
     nov = X["novelty_early_vs_late"]
-    best = WIF.iloc[3]
+    plan = WIF[WIF.scenario.str.startswith("H.")].iloc[0]
     return [P("1. Executive summary", "h1"),
             P(f"<b>Verdict: losing money.</b> Since launch, the 00:00–04:00 window delivered {n['orders']:,} orders "
               f"({pct(A['q03_night_share_pct'])} of all orders) and lost {lakh(n['cm'])[1:]} of contribution "
@@ -242,8 +244,9 @@ def exec_summary():
                 f"{100 * c['share_store_nights_above_break_even']:.0f}% of store-nights reach it.",
                 f"**Hyderabad ({inr(A['q07_night_cm_per_order_by_city']['Hyderabad'])}) and Gurugram "
                 f"({inr(A['q07_night_cm_per_order_by_city']['Gurugram'])}) cause most of the loss.** They run 4 night "
-                "stores each at about 22 orders per night. Bengaluru and Mumbai are near break-even, and positive when "
-                "customers pay the ₹25 fee.",
+                "stores each at about 23 orders per night. Bengaluru and Mumbai are near break-even. If everyone paid "
+                f"₹25, Bengaluru would earn {inr(REC.loc['Bengaluru', 'cm_all_pay_4_stores_base'], 0)} per 8 weeks with 4 stores, "
+                f"but Mumbai would still lose {inr(REC.loc['Mumbai', 'cm_all_pay_4_stores_base'], 0)[1:]} (modelled).",
                 f"**Free delivery works on volume but not on profit.** Night orders per assigned user rose "
                 f"+{pct(A['q12_lift_pct'])}. The lift decays from +{nov['lift_weeks_9_10_pct']:.1f}% (weeks 9–10) to "
                 f"+{nov['lift_weeks_15_16_pct']:.1f}% (weeks 15–16), and night margin per user falls 31%. It would "
@@ -256,11 +259,15 @@ def exec_summary():
                 "night CM looks like −₹33.33 per order and 3,490 'night orders' appear before night delivery existed.",
             ]),
             *H2("Recommendation"),
-            P(f"End free night delivery (everyone pays ₹25), keep nights in Bengaluru and Mumbai, and consolidate "
-              f"Hyderabad and Gurugram to 2 night stores each. The simulator projects {lakh(best.night_cm_8wk)} per "
-              f"8 weeks instead of {lakh(n['cm'])}. Adding a 03:00 close in those two cities gives "
-              f"{lakh(WIF.iloc[4].night_cm_8wk)}. Run the consolidation as a 4-week pilot in Hyderabad first: the "
-              "plan assumes 90% of demand follows the remaining stores, and consolidation only beats closing above about 85–89%."),
+            P(f"End free night delivery (everyone pays ₹25), keep Bengaluru's 4 night stores, and consolidate where "
+              f"volume is thin: Mumbai to 3 night stores, Hyderabad and Gurugram to 2 each. The simulator projects "
+              f"{lakh(plan.night_cm_8wk)} per 8 weeks instead of {lakh(n['cm'])} (HYPOTHETICAL), with a range of "
+              f"{lakh(PRE.loc['Conservative', 'cm'])} (conservative) to {lakh(PRE.loc['Optimistic', 'cm'])} (optimistic). "
+              f"The plan assumes 90% of night demand follows the remaining stores; each consolidation pays only above "
+              f"{100 * REC.loc['Mumbai', 'retention_break_even']:.0f}% (Mumbai), "
+              f"{100 * REC.loc['Hyderabad', 'retention_break_even']:.0f}% (Hyderabad) or "
+              f"{100 * REC.loc['Gurugram', 'retention_break_even']:.0f}% (Gurugram). Pilot Mumbai and Hyderabad first, "
+              "with a kill rule. Day margin is incremental: the cost sheet gives day operations no fixed cost."),
             fig("fig_waterfall.png", caption="Figure 1. Per-order margin build-up since launch. The night store cost "
                 "(₹70.23 per order) turns a positive variable margin into a loss."),
             PageBreak()]
@@ -291,9 +298,9 @@ def context():
                    ["Economics", "Per-order CM + store-night grid (16 × 56) for store-cost allocation", "src/economics/"],
                    ["Semantic layer", "Views for orders, store-nights, city P&L, hourly P&L, experiment users", "sql/02_semantic_views.sql, data/processed/zippto.duckdb"],
                    ["Answers + reconciliation", "12 SQL queries vs pandas; build fails on any mismatch", "sql/questions/, src/metrics/answers.py"],
-                   ["Analysis", "Experiment, spillover, segmentation, forecast, what-if", "src/experiments/, src/bonus/, src/forecasting/"],
-                   ["Serving", "Streamlit + Plotly dashboard (11 pages), Ask-the-Data assistant", "dashboard/app.py, ai_assistant/"],
-                   ["Quality", "51 automated tests; one command rebuilds everything (~30 s)", "tests/, run_all.py"]],
+                   ["Analysis", "Experiment (incl. HTE, contamination), profitability intelligence, customers, forecast, what-if, recommendations", "src/experiments/, src/economics/, src/bonus/, src/forecasting/, src/decision/"],
+                   ["Serving", "Streamlit + Plotly dashboard (15 pages), AI CFO Copilot, Power BI star schema", "dashboard/app.py, ai_assistant/"],
+                   ["Quality", "82 automated tests; 24 validation checks; 71 DAX checks; 41-question AI evaluation; one command rebuilds everything (~80 s)", "tests/, src/validation/, powerbi/, ai_assistant/eval_suite.py, run_all.py"]],
                   widths=[33 * mm, 85 * mm, W - 118 * mm]),
             Spacer(1, 4),
             P("Stack: Python 3.11, pandas, DuckDB, SciPy/statsmodels, Plotly, Streamlit, sqlglot (SQL guard), "
@@ -380,8 +387,9 @@ def unit_economics():
             table(rows, widths=[24 * mm, 22 * mm, 22 * mm, 27 * mm, 27 * mm, 27 * mm, W - 149 * mm],
                   num_cols=(1, 2, 3, 4, 5, 6)),
             Spacer(1, 5),
-            fig("fig_city_night_cm.png", caption="Figure 3. Night CM per order by city, and by fee arm. With the ₹25 "
-                "fee, Bengaluru and Mumbai are profitable at night; Hyderabad and Gurugram are not, at any fee."),
+            fig("fig_city_night_cm.png", caption="Figure 3. Night CM per order by city, and by fee arm. The paid "
+                "arm looks profitable in Bengaluru and Mumbai, but its store cost is shared with the free arm's orders, "
+                "so it is not an all-pay forecast; the simulator puts Mumbai at 4 paid stores slightly below zero."),
             fig("fig_store_breakeven.png", caption=f"Figure 4. Store-level volume vs break-even "
                 f"({c['break_even_orders_per_store_night']:.1f} orders = ₹2,300 ÷ {inr(c['night_variable_cm_per_order'])}). "
                 f"{(st.night_cm > 0).sum()} of 16 night stores make money (SBEN01, marginally)."),
@@ -493,25 +501,29 @@ def behaviour():
             table(rows, widths=[38 * mm, 20 * mm, 26 * mm, 24 * mm, 28 * mm, W - 136 * mm], num_cols=(1, 2, 3, 4, 5)),
             Spacer(1, 6),
             P("10. Dashboard findings", "h1"),
-            P("The Streamlit + Plotly dashboard has 11 pages with shared filters (city, date, week, hour band, night/day, "
+            P("The Streamlit + Plotly dashboard has 15 pages with shared filters (city, date, week, hour band, night/day, "
               "experiment group, store, signup cohort), drill-downs and CSV export on every table. Its KPIs are computed by "
               "the same metric engine (src/metrics/core.py), which is tested against the validated answers "
               "(tests/test_dashboard_reconciliation.py)."),
             table([["Page", "What a CFO learns there"],
+                   ["CFO Control Tower", "City decisions with confidence, break-even, scenario range, evidence grading, risks, 30/60/90 actions"],
                    ["Executive Overview", "Night vs day KPIs; the night loss in one view"],
+                   ["Profitability Intelligence", "City × hour and store × hour CM, decomposition, cost sensitivity, leakage"],
+                   ["Customer Intelligence", "Segments validated on hold-out weeks, cohorts, clustering check, Poisson repeat test"],
+                   ["Metric Definitions", "Definition, formula, grain, DAX and source for every KPI"],
                    ["Night vs Day / Hourly", "The loss is the same in every night hour; it is a store-cost problem, not an hour problem"],
                    ["City Profitability", "Hyderabad and Gurugram drive the loss; store-night P&L heatmap"],
                    ["Customer Behaviour", "Repeat and retention cohorts; segment table"],
                    ["Delivery Performance", "On-time by hour; nights beat days on a looser promise"],
-                   ["Experiment Analysis", "SRM, balance, lifts with CIs, novelty decay, Holm"],
+                   ["Experiment Analysis", "SRM, balance, lifts with CIs, novelty decay, Holm, HTE, contamination"],
                    ["What-if Simulator", "Fee, share of free users, lift basis, store count, hours, cities; defaults reproduce the actual result"],
                    ["Demand Forecast", "28-day forecast with 80/95% intervals and backtest scores"],
                    ["Data Quality", "Audit log, row accounting, cleaning impact"],
                    ["Ask the Data (AI)", "Natural-language questions → validated SQL → answer, chart and SQL shown"]],
                   widths=[38 * mm, W - 38 * mm]),
             Spacer(1, 5),
-            fig("docs/screenshots/01_executive_overview.png", width=W * 0.86,
-                caption="Figure 6. Executive Overview page (screenshot of the running app)."),
+            fig("docs/screenshots/01_cfo_control_tower.png", width=W * 0.86,
+                caption="Figure 6. CFO Control Tower page (screenshot of the running app)."),
             PageBreak()]
 
 
@@ -525,11 +537,16 @@ def forecast():
         rows.append([s, f["best_model"], pct(100 * mm_.WAPE), pct(100 * base.WAPE), f"{mm_.MAE:.1f}",
                      f"{f['forecast_28d_total']:,.0f}", f"{f['history_last_28d_total']:,.0f}"])
     return [P("11. Four-week demand forecast", "h1"),
-            P("Daily night orders, total and by city, forecast for 23 Nov – 20 Dec 2026. Six candidate models (naive, "
-              "seasonal naive = baseline, 14-day mean, exponential smoothing, linear trend, novelty-decay curve) were "
+            P("Daily night orders, total and by city, forecast for 23 Nov – 20 Dec 2026. Eight candidate models (naive, "
+              "seasonal naive = baseline, 7-day moving average, 14-day mean, exponential smoothing, Holt-Winters, linear "
+              "trend, novelty-decay curve) were "
               "scored by rolling-origin backtest (origins at days 28/35/42/49, horizon up to 28 days, no look-ahead; "
               "a leakage test confirms that changing future values leaves earlier forecasts unchanged). The best model "
-              "per series is chosen by WAPE. Prediction intervals are ±z × max(backtest RMSE, √forecast)."),
+              "per series is chosen by WAPE. Prediction intervals are ±z × max(backtest RMSE, √forecast); on the backtest the "
+              f"total's 95% interval covered {100 * FC['Total']['scores'][FC['Total']['best_model']]['interval_coverage']['coverage95']:.1f}% "
+              f"and its 80% interval {100 * FC['Total']['scores'][FC['Total']['best_model']]['interval_coverage']['coverage80']:.1f}% of actual nights. "
+              "An hourly forecast splits the daily total by the hour mix of the 28 nights before the origin. All values "
+              "are FORECASTS, not observations."),
             fig("fig_forecast.png", caption="Figure 7. Total night orders: history and forecast with 80%/95% intervals."),
             table(rows, widths=[23 * mm, 25 * mm, 18 * mm, 30 * mm, 15 * mm, 27 * mm, W - 138 * mm],
                   num_cols=(2, 3, 4, 5, 6), bold_rows=(1,)),
@@ -537,7 +554,7 @@ def forecast():
             P(f"Reading: demand has levelled off at about 505 night orders per night. City forecasts sum to the total "
               f"within 0.1%. The forecast assumes the current 50/50 fee mix. If free delivery ends, the simulator projects "
               f"27,309 night orders per 8 weeks instead of 29,343 (−7%) at the steady-state lift."),
-            P("12. AI assistant: Ask the Data", "h1"),
+            P("12. AI CFO Copilot: Ask the Data", "h1"),
             *bullets([
                 "**Flow:** question → LLM (Claude, structured JSON output) writes one SELECT against a documented "
                 "semantic schema → **SQL guard** → read-only in-memory DuckDB → result, chart, the SQL itself, and an "
@@ -545,10 +562,15 @@ def forecast():
                 "**Guard (sqlglot):** a single SELECT/WITH statement only; whitelisted tables and views; no file, "
                 "extension, settings or system functions (read_csv, getenv, ATTACH, COPY, PRAGMA, SET …); LIMIT 1000 "
                 "added; 15-second timeout. The engine also disables external access and locks the configuration, so "
-                "file reads fail even if the guard were bypassed. 17 attack queries are tested.",
+                "file reads fail even if the guard were bypassed. Columns are checked against the schema, so invented "
+                "columns are rejected. 20 attack queries and 5 sandbox escapes are tested and blocked.",
+                "**Policy layer:** before any SQL, questions are classified; prompt injection, SQL attacks, personal data "
+                "and questions the data cannot answer are refused with a reason, and vague questions get clarifying options.",
+                "**Evaluation:** 41 questions (21 correct, 5 ambiguous, 8 unsupported, 7 malicious) pass 41/41 in offline "
+                "mode, run on every pipeline build (reports/ai_eval_report.md).",
                 "**Grounding:** any number in the explanation that does not appear in the result table is flagged to the user.",
-                "**Offline fallback:** with no API key (or on any LLM error), 13 vetted intents answer common "
-                "questions with fixed SQL, and fee what-if questions go to the simulator, labelled HYPOTHETICAL. "
+                "**Offline fallback:** with no API key (or on any LLM error), 19 vetted intents answer common "
+                "CFO questions with fixed SQL and show sources, methodology, uncertainty and limitations, and fee what-if questions go to the simulator, labelled HYPOTHETICAL. "
                 "Questions outside these return 'not covered' rather than a guess.",
                 "**Secrets:** the key is read only from the environment (ANTHROPIC_API_KEY; see .env.example). No key "
                 "is in the repository. LLM mode was tested with a mocked model; it has not been run against the live "
@@ -562,26 +584,43 @@ def recommendations():
     for r in WIF.itertuples():
         rows.append([r.scenario, f"{r.night_orders:,.0f}", inr(r.night_cm_8wk, 0), inr(r.cm_Bengaluru, 0),
                      inr(r.cm_Mumbai, 0), inr(r.cm_Gurugram, 0), inr(r.cm_Hyderabad, 0)])
+    plan_row = 1 + int(WIF.index[WIF.scenario.str.startswith("H.")][0])
+    prow = [["Case (recommended plan)", "Assumptions", "Night CM, 8 weeks"]]
+    for name in ["Observed (historical, 8 weeks)", "Conservative", "Base case", "Optimistic"]:
+        prow.append([name, PRE.loc[name, "assumptions"], inr(PRE.loc[name, "cm"], 0)])
+    crow = [["City", "Decision", "Confidence", "Night stores", "Base case", "Pays only if retention ≥"]]
+    for cty, r in REC.iterrows():
+        rb = "—" if pd.isna(r.retention_break_even) else f"{100 * r.retention_break_even:.0f}%"
+        crow.append([cty, r.category, r.confidence, str(int(r.recommended_night_stores)), inr(r.cm_recommended_base, 0), rb])
     return [P("13. CFO recommendations", "h1"),
             table(rows, widths=[58 * mm, 18 * mm, 21 * mm, 19 * mm, 19 * mm, 19 * mm, W - 154 * mm],
-                  num_cols=(1, 2, 3, 4, 5, 6), bold_rows=(4,)),
-            P("Simulator assumptions: the steady-state lift (+3.67%) is used for fee changes; consolidating stores keeps "
-              "90% of that city's demand; costs come from the cost sheet. Scenario A reproduces the actual P&L exactly "
-              "(tested).", "small"),
+                  num_cols=(1, 2, 3, 4, 5, 6), bold_rows=(plan_row,)),
+            P("Simulator assumptions: the steady-state lift (+3.67%) is used for fee changes (scenario C uses the "
+              "full-window lift); consolidating stores keeps 90% of that city's demand; costs come from the cost sheet. "
+              "Scenario A reproduces the actual P&L exactly (tested). Everything except A is HYPOTHETICAL.", "small"),
+            Spacer(1, 4),
+            table(crow, widths=[24 * mm, 22 * mm, 22 * mm, 22 * mm, 26 * mm, W - 116 * mm], num_cols=(3, 4, 5)),
+            Spacer(1, 4),
+            table(prow, widths=[42 * mm, W - 74 * mm, 32 * mm], num_cols=(2,)),
             Spacer(1, 4),
             *bullets([
-                "**1. End free night delivery now** (everyone pays ₹25). It is the largest single lever, it is low risk, and "
-                "it is backed by a randomised experiment: the extra demand is fading while the lost fee revenue is permanent.",
-                "**2. Keep nights in Bengaluru and Mumbai.** With the fee they are profitable or close to it "
-                "(+₹83k and −₹8k per 8 weeks).",
-                "**3. Consolidate Hyderabad and Gurugram to 2 night stores each, as a 4-week pilot in Hyderabad.** "
-                "Consolidation beats closing only if about 85% (Hyderabad) or 89% (Gurugram) of night demand follows "
-                "the remaining stores. If the pilot retains less, close nights in those cities (scenario F, "
-                "+₹0.75 lakh). This is the decision with the most uncertainty.",
-                "**4. Consider closing at 03:00 in the two small cities**: 03:00–04:00 has the fewest orders per store "
-                "(about 2.4).",
-                "**5. Re-check after 4 more weeks** against the forecast (about 505 orders per night) and the pilot's "
-                "orders per store-night (target ≥ 37 for paid customers).",
+                "**1. End free night delivery now** (everyone pays ₹25), keeping a 10% holdout to measure the fee "
+                "response. It is the largest single lever, it is low risk, and it is backed by a randomised experiment: "
+                "the extra demand is fading while the lost fee revenue is permanent.",
+                f"**2. Keep Bengaluru's 4 night stores.** With everyone paying it earns "
+                f"{inr(REC.loc['Bengaluru', 'cm_all_pay_4_stores_base'], 0)} per 8 weeks (base case).",
+                f"**3. Consolidate Mumbai to 3 night stores** ({inr(REC.loc['Mumbai', 'cm_recommended_base'], 0)} base case). "
+                f"With 4 paid stores it would still lose {inr(REC.loc['Mumbai', 'cm_all_pay_4_stores_base'], 0)[1:]}.",
+                "**4. Consolidate Hyderabad and Gurugram to 2 night stores each.** They carry 84% of the night loss, but "
+                "consolidation beats closing only if about 85% (Hyderabad) or 89% (Gurugram) of night demand follows the "
+                "remaining stores. Pilot Hyderabad (with Mumbai) first, and Gurugram if Hyderabad clears its bar. If a "
+                "pilot retains less, close nights in that city. This is the decision with the most uncertainty.",
+                f"**5. The range matters.** In the conservative case the plan loses {lakh(PRE.loc['Conservative', 'cm'])[1:]}; "
+                "it still beats today, but closing nights would be better. Hence pilots with a kill rule rather than a rollout.",
+                "**6. Not recommended: closing at 03:00** (scenario E). It assumes store cost falls pro rata with hours, "
+                "which the cost sheet does not say.",
+                "**7. Re-check after 4 more weeks** against the forecast (about 505 orders per night) and the pilots' "
+                "orders per store-night (target ≥ 37 for paid customers). 30/60/90-day plan: docs/BUSINESS_RECOMMENDATIONS.md.",
             ]),
             P("14. AI judgment", "h1"),
             *md_to_flowables((ROOT / "docs" / "AI_JUDGMENT.md").read_text(encoding="utf-8")),
