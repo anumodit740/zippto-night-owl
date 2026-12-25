@@ -514,15 +514,6 @@
  },
  {
   "area":"SQL on star schema",
-  "check":"Night CM per order, Mumbai",
-  "power_bi_emulation":-9.4084008247,
-  "expected":-9.40840082,
-  "diff":-0.0000000047,
-  "source":"DuckDB over powerbi\/data vs answers.json",
-  "status":"PASS"
- },
- {
-  "area":"SQL on star schema",
   "check":"Night CM per order, Gurugram",
   "power_bi_emulation":-50.6546958962,
   "expected":-50.6546959,
@@ -532,10 +523,19 @@
  },
  {
   "area":"SQL on star schema",
+  "check":"Night CM per order, Mumbai",
+  "power_bi_emulation":-9.4084008247,
+  "expected":-9.40840082,
+  "diff":-0.0000000047,
+  "source":"DuckDB over powerbi\/data vs answers.json",
+  "status":"PASS"
+ },
+ {
+  "area":"SQL on star schema",
   "check":"Night CM total",
-  "power_bi_emulation":-631513.4295999985,
+  "power_bi_emulation":-631513.4295999984,
   "expected":-631513.4300000001,
-  "diff":0.0004000015,
+  "diff":0.0004000016,
   "source":"DuckDB over powerbi\/data vs answers.json",
   "status":"PASS"
  },

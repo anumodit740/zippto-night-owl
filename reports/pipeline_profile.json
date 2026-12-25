@@ -1,152 +1,166 @@
 {
-  "total_seconds": 80.8,
-  "peak_rss_mb": 1006.8,
+  "total_seconds": 79.4,
+  "peak_rss_mb": 1043.7,
   "steps": [
     {
       "step": 1,
       "name": "cleaning pipeline + audit log",
-      "seconds": 7.22,
-      "rss_mb": 447.0,
+      "seconds": 7.12,
+      "rss_mb": 449.5,
       "status": "ok"
     },
     {
       "step": 2,
       "name": "unit economics + store-night allocation",
-      "seconds": 0.81,
-      "rss_mb": 355.2,
+      "seconds": 0.83,
+      "rss_mb": 363.0,
       "status": "ok"
     },
     {
       "step": 3,
       "name": "DuckDB database (raw + SQL cleaning views)",
-      "seconds": 4.38,
-      "rss_mb": 472.6,
+      "seconds": 4.28,
+      "rss_mb": 491.2,
       "status": "ok"
     },
     {
       "step": 4,
       "name": "12 answers: SQL vs pandas reconciliation",
-      "seconds": 2.56,
-      "rss_mb": 601.7,
+      "seconds": 2.55,
+      "rss_mb": 630.8,
       "status": "ok"
     },
     {
       "step": 5,
       "name": "experiment readout",
-      "seconds": 4.18,
-      "rss_mb": 664.3,
+      "seconds": 3.61,
+      "rss_mb": 709.0,
       "status": "ok"
     },
     {
       "step": 6,
       "name": "advanced experiment science (HTE, contamination, evidence)",
-      "seconds": 1.18,
-      "rss_mb": 586.6,
+      "seconds": 1.13,
+      "rss_mb": 646.0,
       "status": "ok"
     },
     {
       "step": 7,
       "name": "unit-economics deep dive + cleaning impact",
-      "seconds": 2.74,
-      "rss_mb": 1006.8,
+      "seconds": 2.5,
+      "rss_mb": 1043.7,
       "status": "ok"
     },
     {
       "step": 8,
       "name": "profitability intelligence engine",
-      "seconds": 8.2,
-      "rss_mb": 652.7,
+      "seconds": 7.82,
+      "rss_mb": 744.8,
       "status": "ok"
     },
     {
       "step": 9,
       "name": "spillover",
-      "seconds": 2.29,
-      "rss_mb": 627.8,
+      "seconds": 2.15,
+      "rss_mb": 681.2,
       "status": "ok"
     },
     {
       "step": 10,
       "name": "night segmentation (RFM)",
-      "seconds": 2.16,
-      "rss_mb": 580.0,
+      "seconds": 2.06,
+      "rss_mb": 621.7,
       "status": "ok"
     },
     {
       "step": 11,
       "name": "customer intelligence (validated segments, cohorts, clustering)",
-      "seconds": 21.56,
-      "rss_mb": 556.0,
+      "seconds": 20.64,
+      "rss_mb": 577.8,
       "status": "ok"
     },
     {
       "step": 12,
       "name": "forecast: daily, city, hourly + backtest",
-      "seconds": 0.37,
-      "rss_mb": 747.6,
+      "seconds": 0.33,
+      "rss_mb": 805.9,
       "status": "ok"
     },
     {
       "step": 13,
       "name": "what-if scenarios + presets",
-      "seconds": 0.15,
-      "rss_mb": 811.7,
+      "seconds": 0.16,
+      "rss_mb": 855.2,
       "status": "ok"
     },
     {
       "step": 14,
       "name": "city recommendation engine",
-      "seconds": 0.76,
-      "rss_mb": 600.2,
+      "seconds": 0.8,
+      "rss_mb": 591.9,
       "status": "ok"
     },
     {
       "step": 15,
       "name": "metric definitions doc",
       "seconds": 0.0,
-      "rss_mb": 600.2,
+      "rss_mb": 591.9,
       "status": "ok"
     },
     {
       "step": 16,
       "name": "dashboard data bundle",
-      "seconds": 0.83,
-      "rss_mb": 815.2,
+      "seconds": 0.8,
+      "rss_mb": 795.8,
       "status": "ok"
     },
     {
       "step": 17,
       "name": "data validation framework",
-      "seconds": 3.81,
-      "rss_mb": 815.4,
+      "seconds": 3.75,
+      "rss_mb": 830.1,
       "status": "ok"
     },
     {
       "step": 18,
       "name": "Power BI star-schema export",
-      "seconds": 1.47,
-      "rss_mb": 909.1,
+      "seconds": 1.41,
+      "rss_mb": 888.5,
       "status": "ok"
     },
     {
       "step": 19,
       "name": "Power BI DAX measure validation (emulated vs SQL/Python)",
-      "seconds": 13.39,
-      "rss_mb": 880.5,
+      "seconds": 13.34,
+      "rss_mb": 606.7,
       "status": "ok"
     },
     {
       "step": 20,
-      "name": "report figures",
-      "seconds": 1.85,
-      "rss_mb": 911.3,
+      "name": "AI copilot evaluation suite (offline, guard, sandbox)",
+      "seconds": 1.25,
+      "rss_mb": 810.7,
       "status": "ok"
     },
     {
       "step": 21,
+      "name": "report figures",
+      "seconds": 1.87,
+      "rss_mb": 847.4,
+      "status": "ok"
+    },
+    {
+      "step": 22,
       "name": "PDF report + CFO memo PDF",
-      "seconds": 0.92,
-      "rss_mb": 898.1,
+      "seconds": 0.91,
+      "rss_mb": 835.8,
+      "status": "ok"
+    },
+    {
+      "step": 23,
+      "name": "refresh dashboard bundle with final reports and PDFs",
+      "seconds": 0.04,
+      "rss_mb": 835.8,
       "status": "ok"
     }
   ]

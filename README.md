@@ -79,14 +79,16 @@ The dashboard needs no raw data: it reads the committed bundle in `dashboard/dat
 
 | | |
 |---|---|
-| ![](docs/screenshots/01_executive_overview.png) | ![](docs/screenshots/03_city_profitability.png) |
-| Executive Overview | City Profitability |
-| ![](docs/screenshots/07_experiment.png) | ![](docs/screenshots/08_whatif.png) |
-| Experiment Analysis | What-if Simulator |
-| ![](docs/screenshots/09_forecast.png) | ![](docs/screenshots/11_ask_the_data.png) |
-| Demand Forecast | Ask the Data (AI) |
+| ![](docs/screenshots/01_cfo_control_tower.png) | ![](docs/screenshots/02_executive_overview.png) |
+| CFO Control Tower | Executive Overview |
+| ![](docs/screenshots/05_profitability_intelligence.png) | ![](docs/screenshots/10_experiment.png) |
+| Profitability Intelligence | Experiment Analysis |
+| ![](docs/screenshots/11_whatif.png) | ![](docs/screenshots/12_forecast.png) |
+| What-if Simulator | Demand Forecast |
+| ![](docs/screenshots/08_customer_intelligence.png) | ![](docs/screenshots/15_ask_the_data.png) |
+| Customer Intelligence | Ask the Data (AI CFO Copilot) |
 
-There are 11 pages: Executive Overview, Night vs Day, City Profitability, Hourly Unit Economics, Customer Behaviour & Retention, Delivery Performance, Experiment Analysis, What-if Simulator, Demand Forecast, Data Quality and Ask the Data. Filters: city, date, week, hour band, night/day, experiment group, store and cohort. Every table has CSV export. A page can be deep-linked with `?page=experiment`.
+There are 15 pages: CFO Control Tower, Executive Overview, Night vs Day, City Profitability, Profitability Intelligence, Hourly Unit Economics, Customer Behaviour & Retention, Customer Intelligence, Delivery Performance, Experiment Analysis, What-if Simulator, Demand Forecast, Data Quality, Metric Definitions and Ask the Data. All 15 are in `docs/screenshots/`. Filters: city, date, week, hour band, night/day, experiment group, store and cohort (pages built from validated pipeline outputs say when the filters do not apply). Every table has CSV export. A page can be deep-linked with `?page=experiment`. See `docs/DASHBOARD.md`.
 
 ## Repository map
 

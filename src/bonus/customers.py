@@ -182,6 +182,32 @@ def clustering(f: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def poisson_repeat_test(e: pd.DataFrame, kmax: int = 10) -> dict:
+    """Is the 85.7% night repeat rate what order frequency alone would produce?
+
+    Fit a zero-truncated Poisson to night orders per night customer since launch (MLE on the mean) and
+    test the fit with a chi-square goodness-of-fit test (counts >= kmax pooled; 1 df lost to lambda).
+    A good fit means repeat behaviour is consistent with a memoryless ordering process: the high repeat
+    rate is not, by itself, evidence of habit formation."""
+    from scipy import optimize
+    n = e[e.is_post_launch & e.is_night].groupby("customer_id").size()
+    lam = optimize.brentq(lambda l: l / (1 - np.exp(-l)) - n.mean(), 1e-3, 50)
+    ks = np.arange(1, kmax)
+    pk = stats.poisson.pmf(ks, lam) / (1 - np.exp(-lam))
+    p = np.append(pk, 1 - pk.sum())
+    obs = np.append([(n == k).sum() for k in ks], (n >= kmax).sum())
+    exp_ = p * len(n)
+    chi2 = float(((obs - exp_) ** 2 / exp_).sum())
+    dof = len(obs) - 2
+    implied = 1 - (lam * np.exp(-lam)) / (1 - np.exp(-lam))
+    return dict(night_customers=int(len(n)), lambda_8wk=float(lam), observed_repeat_rate=float((n >= 2).mean()),
+                implied_repeat_rate=float(implied), chi2=chi2, dof=int(dof), p_value=float(1 - stats.chi2.cdf(chi2, dof)),
+                min_expected_cell=float(exp_.min()),
+                verdict=("zero-truncated Poisson fits (no evidence of misfit): repeat rate is what frequency alone produces"
+                         if 1 - stats.chi2.cdf(chi2, dof) > 0.05 else
+                         "Poisson rejected: repeat behaviour is not explained by frequency alone"))
+
+
 def run(verbose=True) -> dict:
     e = pd.read_parquet(PROCESSED_DIR / "order_economics.parquet")
     users = pd.read_parquet(PROCESSED_DIR / "experiment_users.parquet")
@@ -202,7 +228,8 @@ def run(verbose=True) -> dict:
     summ = dict(customers=int(len(f)), validated_segments=val[val.validated].segment.tolist(),
                 not_validated=val[~val.validated].segment.tolist(), segment_stability=stab,
                 best_silhouette=float(clu.silhouette.max()), clustering_verdict=clu.interpretation.iloc[0],
-                build_window="weeks 1-14 (night: 9-14)", holdout_window="weeks 15-16")
+                build_window="weeks 1-14 (night: 9-14)", holdout_window="weeks 15-16",
+                poisson_repeat_test=poisson_repeat_test(e))
     (TABLES_DIR / "cust_summary.json").write_text(json.dumps(summ, indent=2, default=float))
     if verbose:
         pd.set_option("display.width", 250)

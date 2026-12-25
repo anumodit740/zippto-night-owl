@@ -55,6 +55,7 @@ STEPS = [
     ("AI copilot evaluation suite (offline, guard, sandbox)", _call("ai_assistant.eval_suite", "gate")),
     ("report figures", _call("src.reporting.figures")),
     ("PDF report + CFO memo PDF", _call("src.reporting.build_report", "build")),
+    ("refresh dashboard bundle with final reports and PDFs", _call("src.metrics.dashboard_bundle", "refresh_artifacts")),
 ]
 REPORT_STEPS = {"report figures", "PDF report + CFO memo PDF"}
 

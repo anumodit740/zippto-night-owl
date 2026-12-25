@@ -76,5 +76,21 @@ def build():
     return sum(sizes.values()) / 1e6
 
 
+def refresh_artifacts() -> int:
+    """Last pipeline step: copy the files produced AFTER the bundle was built (validation report, AI
+    evaluation results, Power BI validation, PDFs, final tables) so the dashboard never shows a previous
+    run's versions."""
+    n = 0
+    for src in [DQ_DIR / "validation_report.json", ROOT / "reports" / "ai_eval_results.json",
+                ROOT / "powerbi" / "validation_results.json",
+                ROOT / "reports" / "Zippto_Night_Owl_Final_Report.pdf", ROOT / "reports" / "Zippto_Night_Owl_CFO_Memo.pdf",
+                *TABLES_DIR.glob("*.csv"), *TABLES_DIR.glob("*.json")]:
+        if src.exists():
+            dst = OUT / ("powerbi_validation_results.json" if src.parent.name == "powerbi" else src.name)
+            shutil.copy(src, dst)
+            n += 1
+    return n
+
+
 if __name__ == "__main__":
     build()
