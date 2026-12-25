@@ -111,8 +111,8 @@ CHECKS = [
 ]
 
 
-def run(verbose=True) -> dict:
-    d = _load()
+def evaluate(d: dict) -> list[dict]:
+    """Run every check on a data dict (as returned by _load). Pure: no files written, no exception."""
     res = []
     for c in CHECKS:
         try:
@@ -122,6 +122,11 @@ def run(verbose=True) -> dict:
             ok, obs, exp_, err = False, None, None, f"{type(e).__name__}: {e}"
         res.append(dict(check=c.name, table=c.table, severity=c.severity, passed=bool(ok),
                         observed=str(obs), expected=str(exp_), error=err))
+    return res
+
+
+def run(verbose=True) -> dict:
+    res = evaluate(_load())
     df = pd.DataFrame(res)
     failed_errors = df[(~df.passed) & (df.severity == "error")]
     out = dict(checks=len(df), passed=int(df.passed.sum()), failed_errors=len(failed_errors),

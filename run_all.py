@@ -52,6 +52,7 @@ STEPS = [
     ("data validation framework", _call("src.validation.checks", verbose=False)),
     ("Power BI star-schema export", _call("powerbi.export_data", "export", verbose=False)),
     ("Power BI DAX measure validation (emulated vs SQL/Python)", _call("powerbi.validate_measures", "validate")),
+    ("AI copilot evaluation suite (offline, guard, sandbox)", _call("ai_assistant.eval_suite", "gate")),
     ("report figures", _call("src.reporting.figures")),
     ("PDF report + CFO memo PDF", _call("src.reporting.build_report", "build")),
 ]

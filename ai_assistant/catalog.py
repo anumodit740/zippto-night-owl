@@ -33,7 +33,34 @@ VIEW hourly_pnl         hour_ist, period, orders, aov, net_revenue, rider_cost, 
 VIEW experiment_summary experiment_group, assigned_users, night_orders, night_orders_per_user, night_conversion,
                         day_orders_per_user, night_variable_cm_per_user, total_variable_cm_per_user
 
+VALIDATED ANALYSIS TABLES (outputs of the tested pipeline - prefer them over recomputing)
+TABLE store_break_even      store_id, city, orders, avg_orders_per_night, vcm_po, vcm_po_paid, break_even_orders,
+                            break_even_orders_if_all_paid, gap_orders_per_night, night_cm (8 weeks), cm_po,
+                            share_nights_above_be, status
+TABLE city_recommendations  city, category ('Expand','Maintain','Optimize','Restrict'), confidence, recommended_night_stores,
+                            action, observed_night_cm_8wk, observed_cm_per_night_order, observed_orders_per_store_night,
+                            paid_break_even_orders, weekly_night_order_trend_pct, cm_all_pay_4_stores_base,
+                            cm_recommended_conservative, cm_recommended_base, cm_recommended_optimistic (HYPOTHETICAL),
+                            retention_break_even, evidence, assumptions
+TABLE experiment_results    metric, treatment_mean, control_mean, abs_diff, ci_low, ci_high, p_value, rel_lift_pct,
+                            rel_lift_ci_low, rel_lift_ci_high, n_t, n_c   (Welch tests, ITT, 95% CI)
+TABLE experiment_weekly     week_num (9-16), treatment_mean, control_mean, rel_lift_pct, rel_lift_ci_low, rel_lift_ci_high,
+                            p_value, n_t, n_c   (night orders per assigned user, by week)
+TABLE forecast_daily        date, series ('Total' or a city), model, forecast, lo80, hi80, lo95, hi95, label ('FORECAST')
+                            -- 28 days after the data ends (2026-11-23 .. 2026-12-20). Always call it a forecast.
+TABLE forecast_accuracy     backtest scores per series and model (MAE, RMSE, WAPE, bias)
+TABLE scenario_presets      scenario, kind ('OBSERVED'/'HYPOTHETICAL'), assumptions, night_orders, net_revenue,
+                            total_operating_cost, cm, break_even_orders_per_store_night, cm_vs_observed, cm_<city>
+TABLE scenarios             scenario, night_orders, night_cm_8wk, cm_per_order, cm_<city>   (HYPOTHETICAL what-ifs A-H)
+TABLE customer_segments     segment, customers, avg_orders, avg_night_orders, avg_night_share, avg_discount_share,
+                            total_cm, avg_cm, night_cm_total, share_of_customers, share_of_cm, recommended_action
+TABLE segment_validation    segment, rule, customers, holdout_metric, segment_mean, comparison_mean, comparison,
+                            p_holm, validated   (only validated segments should be presented as real)
+TABLE cost_waterfall        period, step, total_inr, per_order_inr   (since launch)
+
 RULES
+- Never return customer_id or order_id, never SELECT *: aggregate (COUNT, SUM, top-N by a metric).
+- Label simulator and recommendation P&L as HYPOTHETICAL and forecasts as FORECAST.
 - "since launch" => WHERE is_post_launch. Night => is_night. Use orders for order metrics.
 - Contribution margin per night order must include the FULL store cost: use city_night_pnl, or
   (SUM(variable_cm) - SUM(store_cost) from store_nights) / orders. SUM(cm) from orders gives the same total

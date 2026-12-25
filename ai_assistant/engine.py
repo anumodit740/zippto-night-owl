@@ -4,7 +4,11 @@
 * After loading, external access is disabled and the configuration is locked, so a query
   can never read or write files (read_csv, COPY, ATTACH, httpfs ... all fail), even if the
   SQL guard were bypassed. Every query also passes through ai_assistant.guard first.
-* Queries are interrupted after a time limit and results are capped in rows.
+* Queries are interrupted after a time limit, results are capped in rows, and the database runs
+  with a memory limit and 2 threads, so one query cannot starve the dashboard.
+* Only curated tables exist in the sandbox: the order-level tables plus validated analysis outputs
+  (store break-even, city recommendations, experiment results, forecasts, scenarios, segments).
+  Nothing else - no raw files, no audit internals - is reachable.
 """
 from __future__ import annotations
 
@@ -18,12 +22,47 @@ import pandas as pd
 DATA = Path(__file__).resolve().parents[1] / "dashboard" / "data"
 MAX_ROWS = 1000
 TIMEOUT_S = 15
+MEMORY_LIMIT = "1GB"
+THREADS = 2
 
 TABLE_FILES = {
     "orders": "orders.parquet",
     "store_nights": "store_nights.parquet",
     "experiment_users": "experiment_users.parquet",
     "stores": "stores.parquet",
+}
+
+# validated analysis outputs exposed as read-only tables: name -> (file, columns kept)
+CSV_TABLES = {
+    "rider_cost_by_hour": ("cost_rider_by_hour.csv", None),
+    "store_break_even": ("intel_store_breakeven.csv",
+                         ["store_id", "city", "orders", "avg_orders_per_night", "vcm_po", "vcm_po_paid",
+                          "break_even_orders", "break_even_orders_if_all_paid", "gap_orders_per_night", "night_cm",
+                          "cm_po", "share_nights_above_be", "status"]),
+    "city_recommendations": ("city_recommendations.csv",
+                             ["city", "category", "confidence", "recommended_night_stores", "action",
+                              "observed_night_cm_8wk", "observed_cm_per_night_order", "observed_orders_per_store_night",
+                              "paid_break_even_orders", "weekly_night_order_trend_pct", "cm_all_pay_4_stores_base",
+                              "cm_recommended_conservative", "cm_recommended_base", "cm_recommended_optimistic",
+                              "retention_break_even", "evidence", "assumptions"]),
+    "experiment_results": ("experiment_outcomes.csv",
+                           ["metric", "treatment_mean", "control_mean", "abs_diff", "ci_low", "ci_high", "p_value",
+                            "rel_lift_pct", "rel_lift_ci_low", "rel_lift_ci_high", "n_t", "n_c"]),
+    "experiment_weekly": ("experiment_weekly.csv",
+                          ["week_num", "treatment_mean", "control_mean", "rel_lift_pct", "rel_lift_ci_low",
+                           "rel_lift_ci_high", "p_value", "n_t", "n_c"]),
+    "forecast_daily": ("forecast_28d.csv", ["date", "series", "model", "forecast", "lo80", "hi80", "lo95", "hi95", "label"]),
+    "forecast_accuracy": ("forecast_metrics.csv", None),
+    "scenario_presets": ("whatif_presets.csv", None),
+    "scenarios": ("whatif_scenarios.csv", None),
+    "customer_segments": ("cust_segments.csv",
+                          ["segment", "customers", "avg_orders", "avg_night_orders", "avg_night_share",
+                           "avg_discount_share", "total_cm", "avg_cm", "night_cm_total", "share_of_customers",
+                           "share_of_cm", "recommended_action"]),
+    "segment_validation": ("cust_segment_validation.csv",
+                           ["segment", "rule", "customers", "holdout_metric", "segment_mean", "comparison_mean",
+                            "comparison", "p_holm", "validated"]),
+    "cost_waterfall": ("econ_waterfall.csv", None),
 }
 
 VIEWS = """
@@ -70,18 +109,38 @@ def get_connection() -> duckdb.DuckDBPyConnection:
         con.register("tmp_df", df)
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM tmp_df")
         con.unregister("tmp_df")
-    rc = pd.read_csv(DATA / "cost_rider_by_hour.csv")
-    con.register("tmp_df", rc)
-    con.execute("CREATE TABLE rider_cost_by_hour AS SELECT * FROM tmp_df")
-    con.unregister("tmp_df")
+    for name, (f, cols) in CSV_TABLES.items():
+        df = pd.read_csv(DATA / f)
+        df = _obj(df[cols] if cols else df)
+        con.register("tmp_df", df)
+        con.execute(f"CREATE TABLE {name} AS SELECT * FROM tmp_df")
+        con.unregister("tmp_df")
     con.execute(VIEWS)
-    # sandbox: no file system / network access, configuration frozen
+    # sandbox: no file system / network access, bounded resources, configuration frozen
+    con.execute(f"SET memory_limit = '{MEMORY_LIMIT}'")
+    con.execute(f"SET threads = {THREADS}")
     con.execute("SET enable_external_access = false")
     con.execute("SET lock_configuration = true")
     return con
 
 
-ALLOWED_TABLES = set(TABLE_FILES) | {"rider_cost_by_hour", "city_night_pnl", "hourly_pnl", "experiment_summary"}
+VIEW_NAMES = {"city_night_pnl", "hourly_pnl", "experiment_summary"}
+ALLOWED_TABLES = set(TABLE_FILES) | set(CSV_TABLES) | VIEW_NAMES
+# row-level identifiers: may be used inside a query (COUNT DISTINCT, GROUP BY in a CTE) but never returned
+IDENTIFIER_COLUMNS = {"customer_id", "order_id"}
+
+
+@lru_cache(maxsize=1)
+def table_columns() -> dict[str, set[str]]:
+    """Columns of every allowed table, read from the sandbox itself (the guard uses this to reject
+    invented columns before execution)."""
+    con = get_connection()
+    with _lock:
+        cur = con.cursor()
+    try:
+        return {t: {r[0].lower() for r in cur.execute(f"DESCRIBE {t}").fetchall()} for t in sorted(ALLOWED_TABLES)}
+    finally:
+        cur.close()
 
 _lock = threading.Lock()
 
