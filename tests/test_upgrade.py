@@ -174,6 +174,7 @@ def test_validation_framework_catches_corruption():
 # ----------------------------------------------------------------------------- Power BI
 def test_powerbi_measures_match_sql_and_python():
     _need(ROOT / "powerbi" / "data" / "FactOrders.parquet")
+    _need(ROOT / "data" / "processed" / "order_economics.parquet")   # independent re-computation needs the cleaned data
     _need(T / "answers.json")
     from powerbi.validate_measures import run
     df = run(write=False)
