@@ -28,7 +28,7 @@ Last updated: 2026-12-25, after the decision-intelligence upgrade and the final 
 ## Environment notes
 
 - Windows Application Control on this machine blocks some native DLLs. `duckdb` is pinned to 1.1.3, and `statsmodels.api` cannot be imported, so the code imports the formula and families submodules directly.
-- A repo-local git identity is set (user `sachinu25`). Your global git email is different; check it before pushing.
+- Commits up to `90bd534` (26 Dec 2026) carry the `sachinu25` identity; later commits use `anumodit740`.
 
 ## Rebuild
 

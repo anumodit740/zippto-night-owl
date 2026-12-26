@@ -115,6 +115,13 @@ There are 15 pages: CFO Control Tower, Executive Overview, Night vs Day, City Pr
 | `reports/` | PDF report, figures, all result tables, test results |
 | `notebooks/01_end_to_end_analysis.ipynb` | Executed walkthrough |
 
+## Team
+
+- [`sachinu25`](https://github.com/sachinu25): built the original project (pipeline, analysis, dashboard, report), 23-25 Dec 2026. Those commits keep their original author and dates.
+- [`anumodit740`](https://github.com/anumodit740): publishing, deployment and updates from 26 Dec 2026.
+
+Both used an AI coding assistant (Claude Code); see [docs/AI_JUDGMENT.md](docs/AI_JUDGMENT.md).
+
 ## Limitations
 
 - Eight weeks of data; the experiment had not reached a steady state.
