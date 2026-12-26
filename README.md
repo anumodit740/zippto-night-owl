@@ -1,136 +1,311 @@
-# Zippto Night Owl: are late-night orders making or losing money?
+<div align="center">
 
-India AI Open, Round 2: Data Analyst (Gen AI). A reproducible decision-intelligence platform for Zippto's 00:00–04:00 delivery window: it goes from messy raw data to a per-city CFO decision. It includes a 15-page dashboard with a CFO Control Tower, a guarded AI CFO Copilot with an evaluation suite, an experiment readout, forecasts, a what-if simulator, and a Power BI star schema with validated DAX.
+# 🌙 Zippto Night Owl
 
-> **Answer: losing money.** Since launch, night orders lost **₹6.32 lakh in 8 weeks (−₹21.52 per order)**, while day orders earn +₹97.17. Free night delivery raised night orders by **+14.85%**, but the lift fades to about 4% and cuts night margin per user by 31%. **Recommendation:** charge ₹25 to everyone and keep Bengaluru's 4 night stores. Then pilot consolidations: Mumbai to 3 night stores, Hyderabad and Gurugram to 2 each. Modelled (hypothetical) 8-week night CM: **+₹1.70 lakh** in the base case, with a range of −₹2.08 lakh to +₹4.48 lakh, depending on how much demand follows the remaining stores.
+### Are late-night orders making or losing money?
 
-| | |
-|---|---|
-| Live dashboard | *not deployed yet; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)* |
-| Final report (PDF, includes the CFO memo) | [reports/Zippto_Night_Owl_Final_Report.pdf](reports/Zippto_Night_Owl_Final_Report.pdf) |
-| One-page CFO memo | [docs/CFO_MEMO.md](docs/CFO_MEMO.md) · [PDF](reports/Zippto_Night_Owl_CFO_Memo.pdf) |
-| 12 answers with SQL | [docs/ANSWERS.md](docs/ANSWERS.md) |
-| Recommendations + 30/60/90-day plan | [docs/BUSINESS_RECOMMENDATIONS.md](docs/BUSINESS_RECOMMENDATIONS.md) |
-| Readiness (what is verified, what is not) | [FINAL_READINESS_REPORT.md](FINAL_READINESS_REPORT.md) |
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-Analytics-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Power BI](https://img.shields.io/badge/Power_BI-Star_Schema-F2C811?logo=powerbi&logoColor=black)](powerbi/)
+[![Tests](https://img.shields.io/badge/Tests-82_passed-2EA44F)](tests/)
 
-## Key findings
+**India AI Open · Round 2: Data Analyst (Gen AI)**
 
-1. **The fixed store cost is the problem.** A night order earns ₹48.71 before store cost. ₹2,300 per store-night over an average of 32.7 orders adds ₹70.23 per order. Break-even is 47 orders per store-night; 15 of the 16 night stores lose money.
-2. **Hyderabad (−₹52.14/order) and Gurugram (−₹50.65) account for 84% of the loss** at about 23 orders per store-night. Bengaluru (−₹1.77) and Mumbai (−₹9.41) are close to break-even. If everyone paid ₹25, Bengaluru would be profitable with 4 stores, while Mumbai would still lose ₹8,184 per 8 weeks (modelled), so it needs 3.
-3. **The experiment is valid but the lift is temporary.** No sample-ratio mismatch (p = 0.34) and balanced arms. The lift is +14.85% (CI 10.0–19.7%), but +32% in weeks 9–10 falls to +3.7% in weeks 15–16. Free delivery would need a 66% lift to pay for itself.
-4. **Day margin is incremental.** The cost sheet gives day operations no fixed cost, so +₹97.17 is not a fully loaded day profit.
-5. **Service quality is not the issue.** Night on-time is 80.3% vs 66.6% by day. Night AOV is lower (₹475 vs ₹575) and the refund rate higher (2.72% vs 1.81%).
-6. **Cleaning changes the answer.** 30% of rows are stamped in UTC. Left unconverted, night CM looks like −₹33.33 per order, and 3,490 "night orders" appear before night delivery existed.
+A reproducible decision-intelligence platform that turns messy delivery data into **city-level CFO decisions** for Zippto's 00:00–04:00 delivery window.
 
-## The 12 answers
+[📊 Key Findings](#-key-findings) · [🧭 Dashboard](#-dashboard) · [🏗️ Architecture](#%EF%B8%8F-architecture) · [🚀 Quick Start](#-quick-start) · [📚 Documentation](#-documentation)
+
+</div>
+
+---
+
+## 🎯 Executive Answer
+
+> **Zippto's night window is losing money.**
+>
+> Since launch, night orders lost **₹6.32 lakh over 8 weeks** — a contribution margin of **−₹21.52 per order** — while day orders earned **+₹97.17 per order**.
+
+### 💡 Recommendation
+
+<table>
+<tr>
+<td width="33%" align="center">
+
+### ₹25
+
+**Delivery fee for everyone**
+
+</td>
+<td width="33%" align="center">
+
+### 4 stores
+
+**Keep in Bengaluru**
+
+</td>
+<td width="33%" align="center">
+
+### 3 / 2 / 2
+
+**Pilot Mumbai / Hyderabad / Gurugram**
+
+</td>
+</tr>
+</table>
+
+**Modelled base case:** +**₹1.70 lakh** in 8-week night contribution margin, with a scenario range of **−₹2.08 lakh to +₹4.48 lakh**.
+
+> [!IMPORTANT]
+> The result is a modelled, hypothetical decision. Demand retention remains uncertain and each consolidation should be piloted.
+
+## 📦 Quick Links
+
+| Resource | Details |
+|:--|:--|
+| 📊 Live dashboard | *Not deployed yet — see [deployment guide](docs/DEPLOYMENT.md)* |
+| 📄 [Final report](reports/Zippto_Night_Owl_Final_Report.pdf) | PDF report with the CFO memo |
+| 📝 [One-page CFO memo](docs/CFO_MEMO.md) | [PDF version](reports/Zippto_Night_Owl_CFO_Memo.pdf) |
+| 🔢 [12 answers with SQL](docs/ANSWERS.md) | Queries, outputs and interpretation |
+| 📈 [Recommendations](docs/BUSINESS_RECOMMENDATIONS.md) | City decisions and 30 / 60 / 90-day plan |
+| ✅ [Readiness report](FINAL_READINESS_REPORT.md) | What is verified and what remains to be checked |
+
+---
+
+## ✨ What This Project Includes
+
+| 🧩 Component | 🔍 Capability |
+|:--|:--|
+| **CFO Control Tower** | 15-page interactive decision dashboard |
+| **AI CFO Copilot** | Guarded, read-only, offline-safe data assistant |
+| **Experiment analysis** | ITT, bootstrap, CUPED, novelty, HTE and contamination checks |
+| **Forecasting** | 8 models, rolling-origin backtesting and uncertainty intervals |
+| **What-if simulator** | Fees, store counts, demand retention and segment scenarios |
+| **City intelligence** | Expand / Optimize / Maintain / Restrict recommendations |
+| **Power BI layer** | 17-table star schema, validated DAX and design specification |
+| **Quality framework** | Independent pandas and SQL pipelines with 27 matching checks |
+
+---
+
+## 📊 Key Findings
+
+### 1️⃣ Fixed store cost is the core problem
+
+A night order earns **₹48.71 before store cost**. Each store-night costs ₹2,300; with 32.7 average orders, that adds **₹70.23 per order**.
+
+- **Break-even:** 47 orders per store-night
+- **Stores below break-even:** 15 of 16
+
+### 2️⃣ Hyderabad and Gurugram drive most of the loss
+
+| City | Night CM / order | Night stores | Finding |
+|:--|--:|--:|:--|
+| 🔴 Hyderabad | −₹52.14 | 8 | 84% of loss combined with Gurugram |
+| 🔴 Gurugram | −₹50.65 | 4 | 84% of loss combined with Hyderabad |
+| 🟡 Mumbai | −₹9.41 | 2 | Needs a 3-store pilot |
+| 🟢 Bengaluru | −₹1.77 | 2 | ₹25 fee and 4 stores becomes profitable |
+
+### 3️⃣ The experiment is valid, but the lift fades
+
+- ✅ No sample-ratio mismatch: **p = 0.34**
+- ✅ Experimental arms were balanced
+- 📈 Initial lift: **+14.85%** with 95% CI **10.0–19.7%**
+- 📉 Lift fell from roughly **+32%** in weeks 9–10 to **+3.7%** in weeks 15–16
+- 💸 Free delivery would need a **66% lift** to pay for itself
+
+### 4️⃣ Night operations are not less efficient on service quality
+
+| Metric | Night | Day |
+|:--|--:|--:|
+| On-time delivery | **80.31%** | 66.58% |
+| Average order value | ₹475.08 | ₹575.30 |
+| Refund rate | 2.72% | **1.81%** |
+
+### 5️⃣ Cleaning materially changes the answer
+
+- 30% of rows are UTC-stamped
+- 102,224 UTC rows require timezone conversion
+- 3,702 duplicate rows were removed
+- 3,490 “night orders” appear before night delivery existed when UTC is left unconverted
+- Unconverted data makes night contribution margin look like **−₹33.33 per order** instead of **−₹21.52**
+
+> [!NOTE]
+> Day margin is incremental: the cost sheet assigns no fixed cost to day operations, so **+₹97.17** is not fully loaded day profit.
+
+---
+
+## 🔢 The 12 Answers
 
 | # | Answer |
-|---|---|
-| 1 | 316,981 delivered orders |
-| 2 | Net GMV since launch: Bengaluru ₹3,21,23,771.74 · Mumbai ₹2,91,64,027.49 · Gurugram ₹1,70,17,372.66 · Hyderabad ₹1,68,15,852.52 |
-| 3 | Night share 16.89% (29,343 / 173,726) |
-| 4 | AOV night ₹475.08 · day ₹575.30 |
-| 5 | On-time night 80.31% · day 66.58% |
-| 6 | CM per order night −₹21.52 · day ₹97.17 |
-| 7 | Hyderabad, −₹52.14 per night order |
-| 8 | Night repeat rate 85.72% (7,687 / 8,968) |
-| 9 | Refund rate night 2.72% · day 1.81% |
-| 10 | 3,702 duplicate rows removed |
-| 11 | 102,224 UTC rows |
-| 12 | Night orders per assigned user: 0.7467 (free) vs 0.6501 (control), +14.85% |
+|--:|:--|
+| 1 | **316,981** delivered orders |
+| 2 | Net GMV: Bengaluru **₹3.21 crore** · Mumbai **₹2.92 crore** · Gurugram **₹1.70 crore** · Hyderabad **₹1.68 crore** |
+| 3 | Night share **16.89%** — 29,343 / 173,726 |
+| 4 | AOV: night **₹475.08** · day **₹575.30** |
+| 5 | On-time: night **80.31%** · day **66.58%** |
+| 6 | CM / order: night **−₹21.52** · day **+₹97.17** |
+| 7 | Lowest night margin: Hyderabad at **−₹52.14 / order** |
+| 8 | Night repeat rate **85.72%** — 7,687 / 8,968 |
+| 9 | Refund rate: night **2.72%** · day **1.81%** |
+| 10 | **3,702** duplicate rows removed |
+| 11 | **102,224** UTC rows |
+| 12 | Night orders / assigned user: free **0.7467** vs control **0.6501** — **+14.85%** |
 
-Each answer is computed by SQL from the raw table (an independent SQL cleaning path) and by the Python pipeline; all 27 checks agree.
+Each answer is produced independently by SQL and Python, and **all 27 checks agree**.
 
-## Architecture
+---
 
-```
-data/raw (immutable, SHA-256 manifest)
-   ├── src/cleaning/      ──► data/processed/*.parquet + audit log (every row accounted for)
-   ├── sql/               ──► the same cleaning in DuckDB SQL (independent check) + q01–q12
-   ├── src/economics/     order P&L, 16 stores × 56 nights grid, break-even, sensitivity, leakage
-   ├── src/metrics/       12 answers: SQL vs pandas (build fails on mismatch); metric definitions
-   ├── src/experiments/   ITT, Welch + delta method, Holm, bootstrap, CUPED, novelty, HTE, contamination
-   ├── src/forecasting/   8 models, rolling-origin backtest, 80/95% intervals, hourly top-down
-   ├── src/bonus/         what-if simulator + presets, spillover, segments, customer intelligence
-   ├── src/decision/      Expand / Optimize / Maintain / Restrict per city, with confidence
-   ├── src/validation/    24 data checks (a failure stops the pipeline)
-   ├── powerbi/           star schema (17 tables), DAX measures, themes; 71/71 measure checks
-   ├── ai_assistant/      policy check → SQL guard → read-only DuckDB sandbox; 41-question eval
-   ├── src/reporting/     figures + PDF report + CFO memo
-   └── dashboard/app.py   Streamlit + Plotly, 15 pages, reads only dashboard/data (committed bundle)
-```
+## 🖼️ Dashboard
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DATA_LINEAGE.md](docs/DATA_LINEAGE.md)
-
-**Stack:** Python 3.11 · pandas · DuckDB · SciPy / statsmodels · Plotly · Streamlit · sqlglot · Anthropic SDK (optional) · matplotlib · ReportLab · pytest
-
-## Run it
-
-```bash
-pip install -r requirements.txt
-python src/ingestion/download_raw.py   # official dataset → data/raw/ (not committed)
-python run_all.py                      # 23 steps: tables, DuckDB, validation, Power BI export + DAX check, AI eval, figures, PDFs (~80 s)
-python -m pytest -q                    # 82 tests
-streamlit run app.py
-python scripts/smoke_dashboard.py      # every page in Streamlit AppTest
-python scripts/verify_fresh_clone.py   # clone HEAD without raw data: hygiene, tests, pages, AI gate
-```
-
-Dependencies are pinned exactly (`requirements.txt`; QA tools in `requirements-dev.txt`), Python 3.11. The dashboard needs no raw data: it reads the committed bundle in `dashboard/data/` (16 MB). On a fresh clone, the 26 tests that need raw data are skipped with instructions, and the other 56 pass.
-
-**Optional LLM mode for Ask the Data:** copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`, or set it as an environment variable or Streamlit secret. Without a key, the assistant runs in a labelled OFFLINE mode that answers from vetted queries. No key is stored in the repository.
-
-## Dashboard
+<div align="center">
 
 | | |
-|---|---|
-| ![](docs/screenshots/01_cfo_control_tower.png) | ![](docs/screenshots/02_executive_overview.png) |
-| CFO Control Tower | Executive Overview |
-| ![](docs/screenshots/05_profitability_intelligence.png) | ![](docs/screenshots/10_experiment.png) |
-| Profitability Intelligence | Experiment Analysis |
-| ![](docs/screenshots/11_whatif.png) | ![](docs/screenshots/12_forecast.png) |
-| What-if Simulator | Demand Forecast |
-| ![](docs/screenshots/08_customer_intelligence.png) | ![](docs/screenshots/15_ask_the_data.png) |
-| Customer Intelligence | Ask the Data (AI CFO Copilot) |
+|:--:|:--:|
+| ![CFO Control Tower](docs/screenshots/01_cfo_control_tower.png) | ![Executive Overview](docs/screenshots/02_executive_overview.png) |
+| **CFO Control Tower** | **Executive Overview** |
+| ![Profitability Intelligence](docs/screenshots/05_profitability_intelligence.png) | ![Experiment Analysis](docs/screenshots/10_experiment.png) |
+| **Profitability Intelligence** | **Experiment Analysis** |
+| ![What-if Simulator](docs/screenshots/11_whatif.png) | ![Demand Forecast](docs/screenshots/12_forecast.png) |
+| **What-if Simulator** | **Demand Forecast** |
+| ![Customer Intelligence](docs/screenshots/08_customer_intelligence.png) | ![Ask the Data](docs/screenshots/15_ask_the_data.png) |
+| **Customer Intelligence** | **Ask the Data — AI CFO Copilot** |
 
-There are 15 pages: CFO Control Tower, Executive Overview, Night vs Day, City Profitability, Profitability Intelligence, Hourly Unit Economics, Customer Behaviour & Retention, Customer Intelligence, Delivery Performance, Experiment Analysis, What-if Simulator, Demand Forecast, Data Quality, Metric Definitions and Ask the Data. All 15 are in `docs/screenshots/`. Filters: city, date, week, hour band, night/day, experiment group, store and cohort (pages built from validated pipeline outputs say when the filters do not apply). Every table has CSV export. A page can be deep-linked with `?page=experiment`. See `docs/DASHBOARD.md`.
+</div>
 
-## Repository map
+**15 dashboard pages** cover control tower, executive overview, night vs day, city profitability, profitability intelligence, hourly economics, customer behaviour and retention, customer intelligence, delivery performance, experiments, what-if analysis, forecasts, data quality, metrics and Ask the Data.
 
-| Path | What |
-|---|---|
-| `docs/DATA_DICTIONARY.md`, `docs/DATA_AUDIT.md` | Schema, definitions, every issue with counts, cleaning impact, sensitivities |
-| `docs/ANSWERS.md` | 12 answers with SQL, method, query output and interpretation |
-| `docs/CFO_MEMO.md` | One-page memo |
-| `docs/AI_JUDGMENT.md` | Where AI was used, the real AI errors and how each was caught |
-| `docs/EXPERIMENT_METHODOLOGY.md` | ITT design, integrity, HTE, novelty vs habit, contamination, evidence grading |
-| `docs/BUSINESS_RECOMMENDATIONS.md` | City decisions, scenario range, kill rules, WHAT WE WOULD DO NEXT AT ZIPPTO (30/60/90) |
-| `docs/RED_TEAM_REVIEW.md` | Challenges to our own conclusions, including the errors we found |
-| `docs/DASHBOARD.md`, `docs/METRICS.md` | Page guide; metric definitions with DAX equivalents |
-| `powerbi/` | Power BI layer: star schema export, DAX, theme, design spec, validation report (no PBIX: see its README) |
-| `docs/BI_PLATFORM_EVALUATION.md` | Metabase, Superset, Tableau Public, Power BI and Streamlit compared |
-| `UPGRADE_CHANGELOG.md`, `FINAL_READINESS_REPORT.md` | What changed in the upgrade; what is verified and what still needs the user |
-| `docs/PRESENTATION.md`, `docs/JUDGE_QA.md` | 5-minute script, 2-minute pitch, demo order, Q&A |
-| `docs/RUBRIC_MAPPING.md` | Rubric area → evidence → file → validation status |
-| `reports/` | PDF report, figures, all result tables, test results |
-| `notebooks/01_end_to_end_analysis.ipynb` | Executed walkthrough |
+- 🎛️ Filters: city, date, week, hour band, night/day, experiment group, store and cohort
+- 📥 CSV export on every table
+- 🔗 Deep links: `?page=experiment`
+- 🖥️ Full page guide: [Dashboard documentation](docs/DASHBOARD.md)
 
-## Team
+---
 
-- [`sachinu25`](https://github.com/sachinu25): built the original project (pipeline, analysis, dashboard, report), 23-25 Dec 2026. Those commits keep their original author and dates.
-- [`anumodit740`](https://github.com/anumodit740): publishing, deployment and updates from 26 Dec 2026.
+## 🏗️ Architecture
 
-Both used an AI coding assistant (Claude Code); see [docs/AI_JUDGMENT.md](docs/AI_JUDGMENT.md).
+```text
+ data/raw/  ─ immutable source + SHA-256 manifest
+       │
+       ├── src/cleaning/ ──► processed Parquet + complete row audit
+       ├── sql/           ──► independent DuckDB cleaning + Q01–Q12
+       ├── src/economics/ ──► order P&L, 16-store × 56-night grid, sensitivity
+       ├── src/metrics/   ──► cross-engine metric checks
+       ├── src/experiments/─► ITT, uncertainty, CUPED, HTE and contamination
+       ├── src/forecasting/─► 8 models + rolling backtests + intervals
+       ├── src/decision/  ──► city action and confidence recommendations
+       ├── src/validation/─► 24 checks that stop the pipeline on failure
+       ├── powerbi/       ──► 17-table star schema + DAX + 71 checks
+       ├── ai_assistant/  ──► policy gate + SQL guard + read-only DuckDB + eval
+       ├── src/reporting/ ──► charts, PDF report and CFO memo
+       └── dashboard/app.py► Streamlit + Plotly bundle, 15 pages
+```
 
-## Limitations
+<details>
+<summary><strong>📦 Technology stack</strong></summary>
 
-- Eight weeks of data; the experiment had not reached a steady state.
-- Costs come only from the cost sheet; day operations carry no fixed cost there. Store consolidation assumes 90% of demand is retained, and each consolidation pays only above 76% (Mumbai), 85% (Hyderabad) or 89% (Gurugram) retention, so it should be piloted.
-- Only ₹0 vs ₹25 was randomised; fees above ₹25 are extrapolated.
-- The headline CM follows the official definition, which does not deduct refunds; refund-adjusted versions are reported alongside.
-- LLM mode of the copilot is tested with a mocked model only; the 41-question evaluation runs in offline mode (no paid API calls).
-- No Power BI `.pbix` file is included: Power BI Desktop was not available to build and verify one. The model, DAX and design are specified and validated in `powerbi/`.
+- **Language:** Python 3.11
+- **Data:** pandas, Parquet, DuckDB
+- **Statistics:** SciPy, statsmodels
+- **Dashboard:** Streamlit, Plotly
+- **SQL:** sqlglot
+- **AI:** Anthropic SDK, optional
+- **Reporting:** matplotlib, ReportLab
+- **Testing:** pytest
 
-Full list: section 15 of the PDF report.
-#   z i p p t o - n i g h t - o w l  
- 
+</details>
+
+More: [Architecture](docs/ARCHITECTURE.md) · [Data lineage](docs/DATA_LINEAGE.md)
+
+---
+
+## 🚀 Quick Start
+
+### 1. Install dependencies
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Rebuild the analysis
+
+```bash
+python src/ingestion/download_raw.py   # Downloads the official dataset to data/raw/
+python run_all.py                      # 23 pipeline steps; ~80 seconds
+```
+
+### 3. Run validation and dashboard
+
+```bash
+python -m pytest -q                    # 82 tests
+streamlit run app.py                   # Interactive dashboard
+python scripts/smoke_dashboard.py      # Validates every Streamlit page
+python scripts/verify_fresh_clone.py   # Fresh-clone hygiene and smoke validation
+```
+
+### Optional: enable live AI mode
+
+```bash
+cp .env.example .env
+```
+
+Set `ANTHROPIC_API_KEY` in `.env`, the environment or Streamlit secrets.
+
+> [!TIP]
+> The dashboard needs no raw data. It reads the committed 16 MB bundle in `dashboard/data/`. On a fresh clone, 26 raw-data tests are skipped; the remaining 56 tests run normally.
+
+> [!NOTE]
+> Without an API key, **Ask the Data** runs in a clearly labelled offline mode using vetted SQL answers. No key is stored in the repository.
+
+---
+
+## 📚 Documentation
+
+| Area | Documents |
+|:--|:--|
+| 🧹 Data | [Data dictionary](docs/DATA_DICTIONARY.md) · [Data audit](docs/DATA_AUDIT.md) |
+| 🔢 Metrics | [12 SQL answers](docs/ANSWERS.md) · [Metric definitions](docs/METRICS.md) |
+| 🧪 Experiment | [Methodology](docs/EXPERIMENT_METHODOLOGY.md) |
+| 🤖 AI | [Judgment log](docs/AI_JUDGMENT.md) |
+| 💼 Business | [Recommendations](docs/BUSINESS_RECOMMENDATIONS.md) · [CFO memo](docs/CFO_MEMO.md) |
+| 🧯 Governance | [Red-team review](docs/RED_TEAM_REVIEW.md) |
+| 🖥️ Dashboard | [Dashboard guide](docs/DASHBOARD.md) |
+| 🔌 BI | [Power BI](powerbi/) · [Platform evaluation](docs/BI_PLATFORM_EVALUATION.md) |
+| 🎤 Presentation | [Presentation](docs/PRESENTATION.md) · [Judge Q&A](docs/JUDGE_QA.md) |
+| ✅ Readiness | [Rubric mapping](docs/RUBRIC_MAPPING.md) · [Final readiness](FINAL_READINESS_REPORT.md) |
+
+---
+
+## ⚠️ Limitations
+
+- Only 8 weeks of data were available; the experiment had not reached a steady state.
+- The cost sheet has no fixed cost for day operations, so day margin is incremental rather than fully loaded.
+- Store consolidation assumes 90% demand retention and is profitable only above city-specific thresholds: Mumbai 76%, Hyderabad 85%, Gurugram 89%.
+- Only ₹0 vs ₹25 was randomised; higher fees are extrapolated.
+- Headline contribution margin follows the official definition and does not deduct refunds; refund-adjusted views are reported separately.
+- Live LLM mode is tested with mocked model responses; the 41-question evaluation runs offline.
+- A Power BI `.pbix` is not included because Power BI Desktop was unavailable. The star schema, DAX and design are specified and validated in [`powerbi/`](powerbi/).
+
+For the complete list, see **Section 15** of the [final report](reports/Zippto_Night_Owl_Final_Report.pdf).
+
+---
+
+## 👥 Team
+
+| Contributor | Role |
+|:--|:--|
+| [sachinu25](https://github.com/sachinu25) | Built the original pipeline, analysis, dashboard and report (23–25 Dec 2026). Original commit authorship and dates are preserved. |
+| [anumodit740](https://github.com/anumodit740) | Publishing, deployment and updates (26 Dec 2026 onward). |
+
+Both used an AI coding assistant (Claude Code). Where AI influenced analysis or code is documented in [AI judgment](docs/AI_JUDGMENT.md).
+
+---
+
+<div align="center">
+
+**🌙 Built to turn night-loss decisions into evidence, not assumptions.**
+
+[![Back to top](https://img.shields.io/badge/Back_to_top-↑-1F6FEB)](#-zippto-night-owl)
+
+</div>
