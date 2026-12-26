@@ -16,7 +16,7 @@ os.environ.setdefault("ZIPPTO_FORCE_OFFLINE", "1")   # never call a paid API fro
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-APP = str(ROOT / "dashboard" / "app.py")
+APP = str(ROOT / "app.py")
 
 
 def _page_names() -> list[str]:
