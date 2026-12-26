@@ -10,6 +10,6 @@ Built a 15-page dashboard with CFO Control Tower, per-city decisions, simulator,
 
 ## Links (fill in after deployment; see DEPLOYMENT.md)
 
-- GitHub repo: `https://github.com/sachinu25/zippto-night-owl` (after `gh repo create`)
+- GitHub repo: `https://github.com/anumodit740/zippto-night-owl` (after `gh repo create`)
 - Live dashboard: `https://<your-app>.streamlit.app` (after deploying)
-- Report with CFO memo: `https://github.com/sachinu25/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Final_Report.pdf`
+- Report with CFO memo: `https://github.com/anumodit740/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Final_Report.pdf`

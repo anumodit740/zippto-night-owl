@@ -4,7 +4,7 @@ Everything is built, committed locally and verified. A fresh `git clone` of this
 
 ## 1. Publish the GitHub repository (public, created after 21 Dec)
 
-The `gh` CLI on this machine is logged in as `sachinu25`. From the project folder:
+Log in once with `gh auth login` as `anumodit740`. Then, from the project folder:
 
 ```bash
 cd zippto-night-owl
@@ -36,7 +36,7 @@ If the cloud build fails on a dependency, the likely cause is a wheel for an exa
 ## 3. Public report link (must contain the CFO memo)
 
 Pick one:
-- **GitHub (simplest):** after pushing, the PDF is at `https://github.com/sachinu25/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Final_Report.pdf`. Its page 2 is the CFO memo. A public repo makes the link public.
+- **GitHub (simplest):** after pushing, the PDF is at `https://github.com/anumodit740/zippto-night-owl/blob/main/reports/Zippto_Night_Owl_Final_Report.pdf`. Its page 2 is the CFO memo. A public repo makes the link public.
 - **Google Drive:** upload `reports/Zippto_Night_Owl_Final_Report.pdf` → Share → "Anyone with the link: Viewer".
 
 ## 4. "What you built" text for the form (≤ 600 characters)
