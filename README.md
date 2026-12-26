@@ -71,7 +71,7 @@ pip install -r requirements.txt
 python src/ingestion/download_raw.py   # official dataset → data/raw/ (not committed)
 python run_all.py                      # 23 steps: tables, DuckDB, validation, Power BI export + DAX check, AI eval, figures, PDFs (~80 s)
 python -m pytest -q                    # 82 tests
-streamlit run dashboard/app.py
+streamlit run app.py
 python scripts/smoke_dashboard.py      # every page in Streamlit AppTest
 python scripts/verify_fresh_clone.py   # clone HEAD without raw data: hygiene, tests, pages, AI gate
 ```
@@ -132,3 +132,5 @@ Both used an AI coding assistant (Claude Code); see [docs/AI_JUDGMENT.md](docs/A
 - No Power BI `.pbix` file is included: Power BI Desktop was not available to build and verify one. The model, DAX and design are specified and validated in `powerbi/`.
 
 Full list: section 15 of the PDF report.
+#   z i p p t o - n i g h t - o w l  
+ 
