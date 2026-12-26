@@ -54,7 +54,7 @@ A reproducible decision-intelligence platform that turns messy delivery data int
 </tr>
 </table>
 
-**Modelled base case:** +**₹1.70 lakh** in 8-week night contribution margin, with a scenario range of **−₹2.08 lakh to +₹4.48 lakh**.
+**Modelled base case:** **+₹1.70 lakh** in 8-week night contribution margin, with a scenario range of **−₹2.08 lakh to +₹4.48 lakh**.
 
 > [!IMPORTANT]
 > The result is a modelled, hypothetical decision. Demand retention remains uncertain and each consolidation should be piloted.
@@ -184,20 +184,20 @@ Each answer is produced independently by SQL and Python, and **all 27 checks agr
 ## 🏗️ Architecture
 
 ```text
- data/raw/  ─ immutable source + SHA-256 manifest
-       │
-       ├── src/cleaning/ ──► processed Parquet + complete row audit
-       ├── sql/           ──► independent DuckDB cleaning + Q01–Q12
-       ├── src/economics/ ──► order P&L, 16-store × 56-night grid, sensitivity
-       ├── src/metrics/   ──► cross-engine metric checks
-       ├── src/experiments/─► ITT, uncertainty, CUPED, HTE and contamination
-       ├── src/forecasting/─► 8 models + rolling backtests + intervals
-       ├── src/decision/  ──► city action and confidence recommendations
-       ├── src/validation/─► 24 checks that stop the pipeline on failure
-       ├── powerbi/       ──► 17-table star schema + DAX + 71 checks
-       ├── ai_assistant/  ──► policy gate + SQL guard + read-only DuckDB + eval
-       ├── src/reporting/ ──► charts, PDF report and CFO memo
-       └── dashboard/app.py► Streamlit + Plotly bundle, 15 pages
+data/raw/  ─ immutable source + SHA-256 manifest
+     │
+     ├── src/cleaning/ ──► processed Parquet + complete row audit
+     ├── sql/           ──► independent DuckDB cleaning + Q01–Q12
+     ├── src/economics/ ──► order P&L, 16-store × 56-night grid, sensitivity
+     ├── src/metrics/   ──► cross-engine metric checks
+     ├── src/experiments/─► ITT, uncertainty, CUPED, HTE and contamination
+     ├── src/forecasting/─► 8 models + rolling backtests + intervals
+     ├── src/decision/  ──► city action and confidence recommendations
+     ├── src/validation/─► 24 checks that stop the pipeline on failure
+     ├── powerbi/       ──► 17-table star schema + DAX + 71 checks
+     ├── ai_assistant/  ──► policy gate + SQL guard + read-only DuckDB + eval
+     ├── src/reporting/ ──► charts, PDF report and CFO memo
+     └── dashboard/app.py► Streamlit + Plotly bundle, 15 pages
 ```
 
 <details>
@@ -291,20 +291,33 @@ For the complete list, see **Section 15** of the [final report](reports/Zippto_N
 
 ---
 
-## 👥 Team
+## 👨‍💻 Project Maintainer
 
-| Contributor | Role |
-|:--|:--|
-| [sachinu25](https://github.com/sachinu25) | Built the original pipeline, analysis, dashboard and report (23–25 Dec 2026). Original commit authorship and dates are preserved. |
-| [anumodit740](https://github.com/anumodit740) | Publishing, deployment and updates (26 Dec 2026 onward). |
+<div align="center">
 
-Both used an AI coding assistant (Claude Code). Where AI influenced analysis or code is documented in [AI judgment](docs/AI_JUDGMENT.md).
+<a href="https://github.com/anumodit740">
+  <img src="https://github.com/anumodit740.png" width="120" alt="Anumodit Shukla" style="border-radius:50%;" />
+</a>
+
+### Anumodit Shukla
+
+**Project Maintainer**
+
+Project Maintenance · Publishing · Deployment · Updates
+
+[![GitHub](https://img.shields.io/badge/GitHub-anumodit740-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/anumodit740)
+
+</div>
+
+AI-assisted development using Claude Code is documented in the [AI Judgment Log](docs/AI_JUDGMENT.md).
 
 ---
 
 <div align="center">
 
 **🌙 Built to turn night-loss decisions into evidence, not assumptions.**
+
+**Maintained by [Anumodit Shukla](https://github.com/anumodit740)**
 
 [![Back to top](https://img.shields.io/badge/Back_to_top-↑-1F6FEB)](#-zippto-night-owl)
 
